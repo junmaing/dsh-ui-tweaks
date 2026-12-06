@@ -1,0 +1,55 @@
+{
+  "name": "@junmaing/dsh-ui-tweaks",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A switchable set of DeepSeek Harness Web UI refinements: a distinct surface for the center text column, sidebar session-row status tint and title styling, a framed session area, full-width names in the @ reference menu, the provider shown in the composer model label, a DeepSeek balance capsule with peak/valley pricing below the composer, and threshold colours on the context-occupancy meter.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-model-selection"
+      ]
+    }
+  },
+  "license": "MIT",
+  "author": "junmaing",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "ui",
+    "theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junmaing/dsh-ui-tweaks.git"
+  },
+  "homepage": "https://github.com/junmaing/dsh-ui-tweaks#readme",
+  "bugs": {
+    "url": "https://github.com/junmaing/dsh-ui-tweaks/issues"
+  }
+}

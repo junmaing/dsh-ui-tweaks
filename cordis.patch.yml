@@ -1,0 +1,8 @@
+# Retire the shipped DeepSeek model-label variant this bundle's provider label
+# replaces, then insert this bundle's single row.
+- id: ui-deepseek-model-label-1017
+  name: '@deepseek-ai/dsh-client-ui-deepseek-model-label-1017'
+  disabled: true
+- insert:
+    - id: ui-tweaks
+      name: '@junmaing/dsh-ui-tweaks'

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "UI Tweaks",
+    "description": "A set of independently switchable refinements: the center text column gets its own surface with a 1px edge on each side; status tints for sidebar Session rows with a coloured, bold running title; rules above and below the session area with the bottom fade removed; full-width file names in the @ reference menu; the composer model selector captioned with its provider; a precise cache-hit value after the host readout; a DeepSeek balance capsule with peak/valley pricing below the composer; and threshold colours on the context-occupancy meter (amber from 50%, red above 70%)."
+  }
+}
