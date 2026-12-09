@@ -1,5 +1,7 @@
 # dsh-ui-tweaks
 
+[![dsh.so install · dsh 0.2.3-alpha.2](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.2.3-alpha.2.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
+
 A switchable set of Web UI refinements for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): a surface for the center text column, sidebar status tints, a framed session area, full-width names in the `@` menu, the provider in the composer model label, a precise cache-hit readout, a **DeepSeek balance capsule with peak/valley pricing** below the composer, and **threshold colours on the context-occupancy meter**.
 
 Every switch lives in **Settings → Plugins → UI Tweaks** and defaults to on.
