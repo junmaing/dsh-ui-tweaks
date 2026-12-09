@@ -1,5 +1,7 @@
 # dsh-ui-tweaks
 
+[![dsh.so install · dsh 0.2.3-alpha.2](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.2.3-alpha.2.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
+
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）Web 界面的一组**可单独开关**的界面微调：主窗口文字列底色、会话状态底纹、会话区框线、@ 菜单文件名宽度、模型选择器显示供应商、缓存命中率精确值、**输入框下方 DeepSeek 余额胶囊（含峰谷时段）**、**上下文占用分级变色**。
 
 全部开关在 **设置 → 插件 → 界面微调** 里，默认全开。
