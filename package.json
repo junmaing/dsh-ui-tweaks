@@ -1,8 +1,10 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
   "version": "2.2.0",
-  "private": true,
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "A switchable set of DeepSeek Harness Web UI refinements: a distinct surface for the center text column, sidebar session-row status tint and title styling, a framed session area, full-width names in the @ reference menu, the provider shown in the composer model label, a DeepSeek balance capsule with peak/valley pricing below the composer, and threshold colours on the context-occupancy meter.",
   "exports": {
     ".": "./index.js",
