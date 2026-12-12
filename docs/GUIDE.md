@@ -1,0 +1,102 @@
+# dsh-ui-tweaks guide
+
+[Back to README](../README.en.md)
+
+A switchable set of Web UI refinements for DSH Web, eight in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+
+The switches live in **Settings → Plugins → UI Tweaks** and default to on.
+
+## Sidebar UI tweaks
+
+| Switch | Default | Effect |
+|---|---|---|
+| Bold title | on | Sidebar title of a running Session at weight 600 |
+| Session status tints | on | Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow |
+| Area rules | on | 1px rules above and below the sidebar session area; the list's bottom fade is dropped |
+
+## Composer UI tweaks
+
+| Switch | Default | Effect |
+|---|---|---|
+| Full-width file names | on | Drops the 40% width cap on file names in the `@` menu |
+| Show model provider | on | The composer selector shows “provider / model” and is tinted by provider: the official DeepSeek API is blue, other providers are yellow |
+
+## Readout UI tweaks
+
+| Switch | Default | Effect |
+|---|---|---|
+| Precise cache hit rate | on | After the host's whole-percent cache hit rate, appends the precise cache hit rate to three decimals, such as `(97.432%)` |
+| Context occupancy thresholds | on | Recolours the context occupancy reading below the composer (ring and percentage): amber from 50%, red above 70% |
+| Balance capsule | on | A standing capsule below the composer with balance, pricing tier and next switch; click to refresh. ¥ is the valley rate, ¥¥ the peak rate |
+
+### Balance capsule
+
+![Valley](dock-valley.png)
+![Peak](dock-peak.png)
+
+- **Where**: the row of readings below the composer card, to the right of the host's context ring.
+- **Pricing tier**: `¥` for the valley rate and `¥¥` for the peak rate. The marker is language-neutral and does not change with the interface language; hover and screen readers still spell out “valley / peak”, the current window, and the countdown to the next switch.
+- **Data** (one read-only host route, `/dsh-ui-tweaks/balance`):
+  1. `DEEPSEEK_API_KEY` against `https://api.deepseek.com/user/balance` — the wallet the API actually bills;
+  2. otherwise DSH's own `deepseekAccount.getBalance` for a login-only setup, recharge and bonus wallets summed the way the account settings card does.
+- **Pricing window**: weekdays 09:00–12:00 and 14:00–18:00 Beijing time are peak (roughly 2×), everything else — nights, weekends, Chinese public holidays — is valley. The whole capsule is tinted by that window: pale green for valley, pale amber for peak. The holiday table carries 2026 and 2027; refresh it when the next year's notice lands.
+- **Refresh**: on mount, every 60 s, on tab return, and on click. The host caches for 30 s and coalesces concurrent reads; a click passes `?refresh=1` to bypass that cache.
+- **Hover** shows the source, the reading time, the recharge/bonus split, the current pricing window, the countdown to the next switch, and why the API-key route failed when it did.
+- **Status dot**: green when the reading came back, grey while a request is out, red on failure (with the reason in the tooltip).
+
+### Context occupancy thresholds
+
+![Amber](dock-warn.png)
+![Red](dock-danger.png)
+
+Only the colour of the context occupancy reading below the composer (ring and percentage) changes; its click-open breakdown keeps working.
+
+The thresholds follow where compaction actually fires on this route: DSH's `compaction-basic` uses `thresholdRatio 0.8` with a 65,536-token headroom, and the routed model's 1,000,000-token window reserves 65,536 output tokens — so **compaction triggers at about 80%** and leaves roughly 15% behind. Hence amber from 50% (30 points of room) and red from 70% (10 points, at which point most of the context is about to be summarised away). Smaller-window models move the trigger earlier; see the note in `ContextTint` inside `client.js`.
+
+## Install
+
+Requires DSH Web; verified on **0.2.2-rc.5**.
+
+From npm:
+
+```bash
+dsh plugin --profile web add @junmaing/dsh-ui-tweaks
+```
+
+Or from GitHub:
+
+```bash
+dsh plugin --profile web add git+https://github.com/junmaing/dsh-ui-tweaks.git
+```
+
+Local development:
+
+```bash
+git clone https://github.com/junmaing/dsh-ui-tweaks.git
+dsh plugin --profile web add link:/absolute/path/dsh-ui-tweaks
+```
+
+After installation, open **Settings → Plugins → UI Tweaks** and choose the switches you want. Refresh the page after editing `client.js`; reload the plugin after editing `index.js`.
+
+## Structure
+
+```
+index.js           Host half: the single /dsh-ui-tweaks/balance route (read-only, API-key wallet with account fallback)
+client.js          Web half: stylesheet + three dock entries (balance capsule, context colours, precise hit rate) + the three-group switch page
+cordis.patch.yml   Bundle mount declaration
+locale/            Plugin page titles, descriptions and the detail-document declaration
+docs/              Screenshots, the plugin-page detail documents (DETAIL) and this guide (GUIDE)
+```
+
+No third-party dependencies: the host half uses Node's built-in `fetch`, and the Web half only uses the React and slot APIs the page already provides.
+
+## Known limitations
+
+- The balance capsule appears only **inside a Session**; the centred composer of a new Session does not render that dock row.
+- The holiday table is static: from 2028 on, only weekdays are considered, so holidays are misclassified as peak until the table is extended.
+- The balance route needs the page's own login cookie (the same auth as `/api`); an unauthenticated request gets 401.
+- The plugin changes host colours and layout; if a selector breaks after a DSH upgrade, that is expected maintenance.
+
+## License
+
+[MIT](../LICENSE)
