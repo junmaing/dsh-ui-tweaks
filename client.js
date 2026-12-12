@@ -8,38 +8,36 @@ window.__ModuleLoader__.load({
     const STORAGE_KEY = 'dsh-ui-tweaks';
     const DEFAULTS = {
       bold: true,
-      italic: true,
       tint: true,
       listFrame: true,
       menuNameWide: true,
       providerModel: true,
       preciseCacheHit: true,
-      centerColumn: true,
       balancePill: true,
       contextTint: true,
     };
 
     const zh = {
-      'settings.bold.title': '运行中会话：标题加粗',
-      'settings.bold.description': '侧边栏里正在运行的会话，标题使用加粗字重。',
-      'settings.italic.title': '运行中会话：标题斜体',
-      'settings.italic.description': '侧边栏里正在运行的会话，标题使用斜体。',
-      'settings.tint.title': '会话底纹提示',
-      'settings.tint.description': '按状态给侧栏会话行叠加内嵌底纹：运行中蓝色、已完成绿色、等待处理黄色；选中与悬停时宿主原有灰底保留在下面。',
-      'settings.frame.title': '会话区：上下框线',
-      'settings.frame.description': '给侧栏的会话区（标题、搜索、按钮和列表）加 1px 上下框线，并取消列表底部的 24px 渐隐遮罩；关闭后恢复默认样式。',
-      'settings.menuName.title': '引用菜单：文件名占满行宽',
-      'settings.menuName.description': '取消 @ 引用菜单（含逐级进入的目录列表）里文件名 40% 的宽度上限，让文件名占用整行剩余宽度；带路径说明的行，空间不足时先压缩说明文字。',
-      'settings.providerModel.title': '模型选择器：显示供应商',
-      'settings.providerModel.description': '把输入框旁模型选择器的文字改成「供应商 / 模型名」，供应商部分加粗亮蓝；并给选择器上底色：DeepSeek 官方为浅蓝，第三方为亮黄。下拉菜单和模型选项只显示模型名、不上底色。',
-      'settings.preciseCacheHit.title': '缓存命中率：精确到 0.001%',
-      'settings.preciseCacheHit.description': '在输入框下方宿主那个整数命中率右侧，追加一个括号形式的精确值，如「(97.432%)」，固定三位小数；宿主原有的显示保持不变。',
-      'settings.centerColumn.title': '主窗口：文字列底色',
-      'settings.centerColumn.description': '只在会话视图生效：给中间那一列文字（宽度就是左右两条可拖动边界调的那条）铺一层比两侧空白更深的底色，并在列的左右各描一条 1px 细线；拖动边界时底色跟着变宽变窄。设置、插件等页面不受影响。',
-      'settings.balancePill.title': '输入框下方：DeepSeek 余额胶囊',
-      'settings.balancePill.description': '在输入框下方那排读数里加一个胶囊：余额、当前峰谷时段和下次切换时间，点一下立即刷新。余额优先取 DEEPSEEK_API_KEY 的接口，读不到时回退到已登录的 DeepSeek 账号余额。',
-      'settings.contextTint.title': '上下文占用：分级变色',
-      'settings.contextTint.description': '给输入框下方宿主的上下文占用读数按占用分级上色：50% 以下保持原样，50%–70% 黄色，70% 以上红色，环形与百分比一起变色。红＝压缩将至：当前路由（1M 窗口、预留 64K 输出）在约 80% 触发自动压缩，压缩后上下文回退到约 15%，请在那之前收尾或换会话。',
+      'settings.group.sidebar': '左侧栏界面微调',
+      'settings.group.composer': '输入区界面微调',
+      'settings.group.data': '数据区界面微调',
+      'settings.group.count': '{on}/{total} 开',
+      'settings.bold.title': '标题加粗',
+      'settings.bold.description': '运行中的会话标题使用加粗字重。',
+      'settings.tint.title': '会话状态底纹',
+      'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色。',
+      'settings.frame.title': '上下框线',
+      'settings.frame.description': '侧栏会话区上下各一条 1px 线，并去掉列表底部渐隐。',
+      'settings.menuName.title': '文件名占满行宽',
+      'settings.menuName.description': '取消 @ 菜单里文件名 40% 的宽度上限。',
+      'settings.providerModel.title': '显示模型供应商',
+      'settings.providerModel.description': '模型选择器显示「供应商 / 模型」，并按供应商上底色：DeepSeek 官方 API 显示蓝色，其余供应商显示黄色。',
+      'settings.preciseCacheHit.title': '精确缓存命中率',
+      'settings.preciseCacheHit.description': '在宿主显示的整数缓存命中率后面，追加三位小数的精确缓存命中率，例如 (97.432%)。',
+      'settings.balancePill.title': '余额胶囊',
+      'settings.balancePill.description': '输入框下方显示余额与峰谷标记（¥ 表示谷时，¥¥ 表示峰时），点击刷新。',
+      'settings.contextTint.title': '上下文占用分级',
+      'settings.contextTint.description': '输入框下方的上下文占用读数（环形和百分比）按占用比例变色：达到 50% 变黄，超过 70% 变红。',
       'balance.loading': '读取中',
       'balance.none': '—',
       'balance.peak': '峰时',
@@ -62,26 +60,26 @@ window.__ModuleLoader__.load({
       'balance.duration.minutes': '{minutes} 分',
     };
     const en = {
-      'settings.bold.title': 'Running session: bold title',
-      'settings.bold.description': 'Use a heavier weight for the title of a Session that is running in the sidebar.',
-      'settings.italic.title': 'Running session: italic title',
-      'settings.italic.description': 'Use italics for the title of a Session that is running in the sidebar.',
-      'settings.tint.title': 'Session row tints',
-      'settings.tint.description': 'Tint sidebar Session rows by status: blue while running, green when completed, yellow while waiting. The selected or hovered gray fill stays underneath.',
-      'settings.frame.title': 'Session area: top and bottom rules',
-      'settings.frame.description': 'Draw 1px rules above and below the whole sidebar session area — label, search, actions, and list — and drop the list 24px bottom fade; turning it off restores the default.',
-      'settings.menuName.title': 'Reference menu: full-width file names',
-      'settings.menuName.description': 'Drop the 40% width cap on file names in the @ reference menu, including drilled-in directory listings, so a name can use the whole row remainder; rows that also carry a path description shrink that description first.',
-      'settings.providerModel.title': 'Model selector: show the provider',
-      'settings.providerModel.description': 'Caption the composer model selector with “provider / model”, the provider in bold bright blue, and tint the selector by provider: pale blue for the official DeepSeek API, bright amber for third parties. The menu and its options stay plain.',
-      'settings.preciseCacheHit.title': 'Cache hit rate: 0.001% precision',
-      'settings.preciseCacheHit.description': 'Append a parenthesized precise value such as 「(97.432%)」 right after the host’s whole-percent readout, always three decimals; the host readout stays as it is.',
-      'settings.centerColumn.title': 'Main window: text column surface',
-      'settings.centerColumn.description': 'Conversation view only: the reading column between the two draggable width handles gets a surface one step deeper than the gutters on either side, with a 1px hairline on each edge; the band narrows and widens with the drag. Settings and other panels are untouched.',
-      'settings.balancePill.title': 'Below the composer: DeepSeek balance capsule',
-      'settings.balancePill.description': 'Adds a capsule to the composer dock: balance, current peak or valley pricing window, and the next switch; click to refresh. The amount comes from the DEEPSEEK_API_KEY wallet first, then falls back to a signed-in DeepSeek account balance.',
-      'settings.contextTint.title': 'Context occupancy: threshold colours',
-      'settings.contextTint.description': 'Colours the host’s context-occupancy reading below the composer by how full the context is: unchanged below 50%, amber from 50% through 70%, red above 70% — the ring and the percentage change together. Red means compaction is near: this route (1M window, 64K output reserved) compacts at about 80% and leaves roughly 15% behind, so wrap up or switch Session before then.',
+      'settings.group.sidebar': 'Sidebar UI tweaks',
+      'settings.group.composer': 'Composer UI tweaks',
+      'settings.group.data': 'Readout UI tweaks',
+      'settings.group.count': '{on}/{total} on',
+      'settings.bold.title': 'Bold title',
+      'settings.bold.description': 'Use a heavier weight for a running Session title.',
+      'settings.tint.title': 'Session status tints',
+      'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow.',
+      'settings.frame.title': 'Area rules',
+      'settings.frame.description': '1px rules above and below the sidebar session area; drop the list bottom fade.',
+      'settings.menuName.title': 'Full-width file names',
+      'settings.menuName.description': 'Drop the 40% width cap on file names in the @ menu.',
+      'settings.providerModel.title': 'Show model provider',
+      'settings.providerModel.description': 'The model selector shows “provider / model” and is tinted by provider: the official DeepSeek API is blue and other providers are yellow.',
+      'settings.preciseCacheHit.title': 'Precise cache hit rate',
+      'settings.preciseCacheHit.description': 'After the host’s whole-percent cache hit rate, append the precise cache hit rate to three decimals, such as (97.432%).',
+      'settings.balancePill.title': 'Balance capsule',
+      'settings.balancePill.description': 'Balance and pricing tier below the composer (¥ for the valley rate, ¥¥ for the peak rate); click to refresh.',
+      'settings.contextTint.title': 'Context occupancy thresholds',
+      'settings.contextTint.description': 'The context occupancy reading below the composer (ring and percentage) changes colour by occupancy: amber from 50%, red from 70%.',
       'balance.loading': 'Loading',
       'balance.none': '—',
       'balance.peak': 'Peak',
@@ -110,24 +108,13 @@ window.__ModuleLoader__.load({
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw === null) return { ...DEFAULTS };
         const parsed = JSON.parse(raw);
-        return {
-          bold: typeof parsed.bold === 'boolean' ? parsed.bold : DEFAULTS.bold,
-          italic: typeof parsed.italic === 'boolean' ? parsed.italic : DEFAULTS.italic,
-          tint: typeof parsed.tint === 'boolean' ? parsed.tint : DEFAULTS.tint,
-          listFrame: typeof parsed.listFrame === 'boolean' ? parsed.listFrame : DEFAULTS.listFrame,
-          menuNameWide:
-            typeof parsed.menuNameWide === 'boolean' ? parsed.menuNameWide : DEFAULTS.menuNameWide,
-          providerModel:
-            typeof parsed.providerModel === 'boolean' ? parsed.providerModel : DEFAULTS.providerModel,
-          preciseCacheHit:
-            typeof parsed.preciseCacheHit === 'boolean' ? parsed.preciseCacheHit : DEFAULTS.preciseCacheHit,
-          centerColumn:
-            typeof parsed.centerColumn === 'boolean' ? parsed.centerColumn : DEFAULTS.centerColumn,
-          balancePill:
-            typeof parsed.balancePill === 'boolean' ? parsed.balancePill : DEFAULTS.balancePill,
-          contextTint:
-            typeof parsed.contextTint === 'boolean' ? parsed.contextTint : DEFAULTS.contextTint,
-        };
+        /* Rebuild from DEFAULTS so a key removed from this bundle is dropped
+           instead of lingering in the stored object. */
+        const next = { ...DEFAULTS };
+        for (const key of Object.keys(DEFAULTS)) {
+          if (typeof parsed[key] === 'boolean') next[key] = parsed[key];
+        }
+        return next;
       } catch {
         return { ...DEFAULTS };
       }
@@ -188,10 +175,7 @@ window.__ModuleLoader__.load({
       const tintSelector = (suffix) =>
         [runningRow, doneRow, warningRow].map((selector) => `${selector}${suffix}`).join(',\n');
 
-      const titleDeclarations = [
-        options.bold ? 'font-weight: 600;' : '',
-        options.italic ? 'font-style: italic;' : '',
-      ].filter((declaration) => declaration !== '').join(' ');
+      const titleDeclarations = options.bold ? 'font-weight: 600;' : '';
 
       return `
 @supports selector(:has(*)) {
@@ -243,7 +227,7 @@ ${options.tint ? `
   }
 ` : ''}
 
-  /* Running rows: colored title; weight and italics follow the switches below.
+  /* Running rows: colored title; weight follows the switch below.
      span:nth-child(2) is the title cell (the first cell holds the status spinner). */
   ${runningRow} > span:nth-child(2) {
     color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 72%, var(--dsw-alias-label-primary));
@@ -325,54 +309,6 @@ ${options.listFrame ? `
     display: none;
   }
 ` : ''}}
-${options.centerColumn ? `
-/* ── Conversation text column ────────────────────────────────────────────
-   The reading column is centred inside the conversation body and is exactly
-   --dsh-chat-content-width wide; the two drag handles at its edges resize
-   that value. The body itself owns that custom property, so the band is
-   painted there as two hard-stop gradients: a surface step in the middle and
-   a 1px hairline on each edge, with the gutters left transparent. Nothing
-   inside the conversation is recoloured, so cards and code blocks keep
-   sitting on top exactly as the host draws them. */
-body {
-  --dsh-text-surface: #f2f5fa;
-  --dsh-text-edge: rgba(15, 17, 21, .06);
-}
-
-body[data-ds-dark-theme] {
-  --dsh-text-surface: #0d0d10;
-  --dsh-text-edge: rgba(255, 255, 255, .08);
-}
-
-/* The body stamps data-conversation-content, so this matches the conversation
-   whatever wrappers the slot tree puts above it. The embedded variant sizes
-   its column to the panel instead of a reading width, so it is excluded.
-   The band reaches exactly to the drag boundary: the host anchors each width
-   handle 24px outside the reading column and draws its 2px hover line 4px
-   inside that handle, so the line's inner edge sits 28px out. The band uses
-   the same 28px, which puts the colour change on the line instead of a few
-   pixels short of it. (Both numbers come from ui-conversation's WidthHandle
-   geometry; if that changes, this offset changes with it.) */
-[data-conversation-content]:not([class*="embedded"]) {
-  --dsh-text-half: min(50%, calc(var(--dsh-chat-content-width, 760px) / 2 + 28px));
-  --dsh-text-left: calc(50% - var(--dsh-text-half));
-  --dsh-text-right: calc(50% + var(--dsh-text-half));
-  background-image:
-    linear-gradient(to right,
-      transparent 0 var(--dsh-text-left),
-      var(--dsh-text-edge) var(--dsh-text-left)
-        calc(var(--dsh-text-left) + 1px),
-      transparent calc(var(--dsh-text-left) + 1px)
-        calc(var(--dsh-text-right) - 1px),
-      var(--dsh-text-edge) calc(var(--dsh-text-right) - 1px)
-        var(--dsh-text-right),
-      transparent var(--dsh-text-right) 100%),
-    linear-gradient(to right,
-      transparent 0 var(--dsh-text-left),
-      var(--dsh-text-surface) var(--dsh-text-left) var(--dsh-text-right),
-      transparent var(--dsh-text-right) 100%);
-}
-` : ''}
 ${options.balancePill ? `
 /* ── Composer balance capsule ────────────────────────────────────────────
    One capsule in the dock, 22px tall like the readings the host already puts
@@ -511,67 +447,117 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   stroke-width: 2.5;
 }
 
-/* Configuration rows inside this bundle's Plugins page. */
-.dui-group {
+/* ── Configuration page ──────────────────────────────────────────────────
+   Three cards, one per feature group. The host supplies only the section
+   wrapper: every gap below is this bundle's own, so the page no longer
+   carries the host-style 16px row padding. One row is one switch, and the
+   whole row is the hit target. */
+.dui-groups {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
-.dui-group .dui-row:last-child {
-  border-bottom: 0;
+.dui-card {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.dui-row {
+.dui-card-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 0;
-  border-bottom: .5px solid var(--dsw-alias-border-l2);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 55%, transparent);
 }
 
-.dui-row-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding-right: 48px;
-}
-
-.dui-row-title {
+.dui-card-title {
+  margin: 0;
   color: var(--dsw-alias-label-primary);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 22px;
 }
 
-.dui-row-desc {
+.dui-card-count {
+  flex: none;
   color: var(--dsw-alias-label-tertiary);
   font-size: 12px;
-  font-weight: 400;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dui-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+}
+
+.dui-opt {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dui-opt:hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 70%, transparent);
+}
+
+.dui-opt:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+.dui-opt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dui-opt-title {
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.dui-opt-desc {
+  display: block;
+  margin: 2px 0 0;
+  margin-inline-start: 28px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
   line-height: 18px;
 }
 
-.dui-switch {
+.dui-track {
   box-sizing: border-box;
   position: relative;
   flex: 0 0 auto;
   width: 36px;
   height: 20px;
   padding: 2px;
-  border: 0;
   border-radius: 999px;
   background: var(--dsw-alias-border-l3);
-  cursor: pointer;
+  transition: background .12s ease;
 }
 
-.dui-switch[aria-checked="true"] {
+.dui-opt[aria-checked="true"] .dui-track {
   background: var(--dsw-alias-brand-primary);
-}
-
-.dui-switch:focus-visible {
-  outline: 2px solid var(--dsw-alias-state-business-primary);
-  outline-offset: 2px;
 }
 
 .dui-thumb {
@@ -583,7 +569,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   transition: transform .12s ease;
 }
 
-.dui-switch[aria-checked="true"] .dui-thumb {
+.dui-opt[aria-checked="true"] .dui-thumb {
   transform: translate(16px);
 }
 
@@ -608,13 +594,6 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   white-space: pre;
 }
 
-/* The bundle page renders its configuration section between the description
-   and the row list. Indent it behind a light rule so the switches read as a
-   nested group rather than a peer section. */
-[data-plugin-detail="@junmaing/dsh-ui-tweaks"] [data-plugin-config] {
-  padding-left: 16px;
-  border-left: 1px solid var(--dsw-alias-border-l2);
-}
 `;
     }
 
@@ -912,7 +891,12 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       if (!current.balancePill) return null;
 
       const peak = isPeakAt(now);
-      const phase = t(peak ? 'balance.peak' : 'balance.valley');
+      /* The visible phase is a language-neutral price tier (one sign for the
+         valley rate, two for the peak rate); the words stay in the tooltip and
+         the accessible name so the tier still has a meaning for a reader who
+         cannot see the glyphs. */
+      const phaseName = t(peak ? 'balance.peak' : 'balance.valley');
+      const priceMark = peak ? '¥¥' : '¥';
       const ready = reading.state === 'ready' && reading.data !== null;
       const amountText = ready ? formatAmount(reading.data.total, reading.data.currency) : t('balance.none');
 
@@ -955,16 +939,16 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
         'data-peak': peak ? 'true' : 'false',
         title: lines.join('\n'),
         'aria-label': ready
-          ? t('balance.aria', { amount: amountText, phase })
+          ? t('balance.aria', { amount: amountText, phase: phaseName })
           : reading.state === 'loading'
-            ? t('balance.aria', { amount: t('balance.loading'), phase })
-            : t('balance.error.aria', { phase }),
+            ? t('balance.aria', { amount: t('balance.loading'), phase: phaseName })
+            : t('balance.error.aria', { phase: phaseName }),
         onClick: refresh,
       }, [
         h('span', { key: 'dot', className: 'dui-balance-dot', 'aria-hidden': 'true' }),
         h('span', { key: 'amount', className: 'dui-balance-amount' }, amountText),
         h('span', { key: 'sep', className: 'dui-balance-sep', 'aria-hidden': 'true' }, '·'),
-        h('span', { key: 'phase', className: 'dui-balance-phase' }, phase),
+        h('span', { key: 'phase', className: 'dui-balance-phase', 'aria-hidden': 'true' }, priceMark),
       ]);
     }
 
@@ -1007,25 +991,89 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       return null;
     }
 
-    function Switch({ checked, onChange, label }) {
+    /**
+     * One switch row: the title and its switch share the first line, the
+     * description sits below in the secondary colour. The whole row is the hit
+     * target; the track is only its visual state.
+     *
+     * @param {object} props - row props.
+     * @param {string} props.id - description element id for aria-describedby.
+     * @param {string} props.title - visible label.
+     * @param {string} props.description - visible explanation.
+     * @param {boolean} props.checked - current value.
+     * @param {(value: boolean) => void} props.onChange - setter.
+     * @returns {object} the row button.
+     */
+    function OptionSwitch({ id, title, description, checked, onChange }) {
       return h('button', {
         type: 'button',
         role: 'switch',
         'aria-checked': checked,
-        'aria-label': label,
-        title: label,
-        className: 'dui-switch',
+        'aria-label': title,
+        'aria-describedby': id,
+        className: 'dui-opt',
         onClick: () => onChange(!checked),
-      }, h('span', { className: 'dui-thumb' }));
+      }, [
+        h('span', { className: 'dui-opt-head', key: 'head' }, [
+          h('span', { className: 'dui-opt-title', key: 'title' }, title),
+          h('span', { className: 'dui-track', key: 'track', 'aria-hidden': 'true' },
+            h('span', { className: 'dui-thumb' })),
+        ]),
+        h('span', { className: 'dui-opt-desc', id, key: 'desc' }, description),
+      ]);
     }
 
-    function PreferenceRow({ title, description, checked, onChange }) {
-      return h('div', { className: 'dui-row' }, [
-        h('div', { className: 'dui-row-text', key: 'text' }, [
-          h('div', { className: 'dui-row-title', key: 'title' }, title),
-          h('div', { className: 'dui-row-desc', key: 'description' }, description),
+    /* The dictionary keys behind each option, in the order the groups show. */
+    const PREFERENCES = {
+      bold: { title: 'settings.bold.title', description: 'settings.bold.description' },
+      tint: { title: 'settings.tint.title', description: 'settings.tint.description' },
+      listFrame: { title: 'settings.frame.title', description: 'settings.frame.description' },
+      menuNameWide: { title: 'settings.menuName.title', description: 'settings.menuName.description' },
+      providerModel: { title: 'settings.providerModel.title', description: 'settings.providerModel.description' },
+      preciseCacheHit: { title: 'settings.preciseCacheHit.title', description: 'settings.preciseCacheHit.description' },
+      contextTint: { title: 'settings.contextTint.title', description: 'settings.contextTint.description' },
+      balancePill: { title: 'settings.balancePill.title', description: 'settings.balancePill.description' },
+    };
+
+    /* Three groups, each a card. Every option stays visible: the page got long
+       because the README used to render above it, not because a group hides
+       something. */
+    const GROUPS = [
+      { id: 'sidebar', title: 'settings.group.sidebar', items: ['bold', 'tint', 'listFrame'] },
+      { id: 'composer', title: 'settings.group.composer', items: ['menuNameWide', 'providerModel'] },
+      { id: 'data', title: 'settings.group.data', items: ['preciseCacheHit', 'contextTint', 'balancePill'] },
+    ];
+
+    /**
+     * One group card: a header with the live enabled count, then the rows in a
+     * single column.
+     *
+     * @param {object} props - group props.
+     * @param {{ id: string, title: string, items: string[] }} props.group - the group.
+     * @param {(key: string, params?: object) => string} props.t - translator.
+     * @param {object} props.current - current option values.
+     * @returns {object} the card.
+     */
+    function PreferenceGroup({ group, t, current }) {
+      const titleId = `dui-group-${group.id}`;
+      const enabled = group.items.filter((key) => current[key]).length;
+      return h('section', { className: 'dui-card', 'aria-labelledby': titleId }, [
+        h('header', { className: 'dui-card-head', key: 'head' }, [
+          h('h4', { className: 'dui-card-title', id: titleId, key: 'title' }, t(group.title)),
+          h('span', { className: 'dui-card-count', key: 'count' },
+            t('settings.group.count', { on: enabled, total: group.items.length })),
         ]),
-        h(Switch, { checked, onChange, label: title, key: 'switch' }),
+        h('div', { className: 'dui-list', key: 'list' }, group.items.map((key) => {
+          const pref = PREFERENCES[key];
+          return h(OptionSwitch, {
+            key,
+            id: `dui-desc-${key}`,
+            title: t(pref.title),
+            description: t(pref.description),
+            checked: current[key],
+            onChange: (value) => setOption(key, value),
+          });
+        })),
       ]);
     }
 
@@ -1033,78 +1081,8 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     function OptionsPage(props) {
       const t = props.translate ?? props.t ?? ((key) => key);
       const current = useOptions();
-      return h('div', { className: 'dui-group' }, [
-        h(PreferenceRow, {
-          key: 'bold',
-          title: t('settings.bold.title'),
-          description: t('settings.bold.description'),
-          checked: current.bold,
-          onChange: (value) => setOption('bold', value),
-        }),
-        h(PreferenceRow, {
-          key: 'italic',
-          title: t('settings.italic.title'),
-          description: t('settings.italic.description'),
-          checked: current.italic,
-          onChange: (value) => setOption('italic', value),
-        }),
-        h(PreferenceRow, {
-          key: 'tint',
-          title: t('settings.tint.title'),
-          description: t('settings.tint.description'),
-          checked: current.tint,
-          onChange: (value) => setOption('tint', value),
-        }),
-        h(PreferenceRow, {
-          key: 'frame',
-          title: t('settings.frame.title'),
-          description: t('settings.frame.description'),
-          checked: current.listFrame,
-          onChange: (value) => setOption('listFrame', value),
-        }),
-        h(PreferenceRow, {
-          key: 'centerColumn',
-          title: t('settings.centerColumn.title'),
-          description: t('settings.centerColumn.description'),
-          checked: current.centerColumn,
-          onChange: (value) => setOption('centerColumn', value),
-        }),
-        h(PreferenceRow, {
-          key: 'menuName',
-          title: t('settings.menuName.title'),
-          description: t('settings.menuName.description'),
-          checked: current.menuNameWide,
-          onChange: (value) => setOption('menuNameWide', value),
-        }),
-        h(PreferenceRow, {
-          key: 'providerModel',
-          title: t('settings.providerModel.title'),
-          description: t('settings.providerModel.description'),
-          checked: current.providerModel,
-          onChange: (value) => setOption('providerModel', value),
-        }),
-        h(PreferenceRow, {
-          key: 'preciseCacheHit',
-          title: t('settings.preciseCacheHit.title'),
-          description: t('settings.preciseCacheHit.description'),
-          checked: current.preciseCacheHit,
-          onChange: (value) => setOption('preciseCacheHit', value),
-        }),
-        h(PreferenceRow, {
-          key: 'balancePill',
-          title: t('settings.balancePill.title'),
-          description: t('settings.balancePill.description'),
-          checked: current.balancePill,
-          onChange: (value) => setOption('balancePill', value),
-        }),
-        h(PreferenceRow, {
-          key: 'contextTint',
-          title: t('settings.contextTint.title'),
-          description: t('settings.contextTint.description'),
-          checked: current.contextTint,
-          onChange: (value) => setOption('contextTint', value),
-        }),
-      ]);
+      return h('div', { className: 'dui-groups' },
+        GROUPS.map((group) => h(PreferenceGroup, { key: group.id, group, t, current })));
     }
 
     return {

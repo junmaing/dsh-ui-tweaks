@@ -1,23 +1,23 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "publishConfig": {
     "access": "public"
   },
-  "description": "A switchable set of DeepSeek Harness Web UI refinements: a distinct surface for the center text column, sidebar session-row status tint and title styling, a framed session area, full-width names in the @ reference menu, the provider shown in the composer model label, a DeepSeek balance capsule with peak/valley pricing below the composer, and threshold colours on the context-occupancy meter.",
+  "description": "Eight switchable DeepSeek Harness Web UI refinements in three groups — sidebar (bold titles, session status tints, area rules), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.png"
   },
   "files": [
     "index.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg",
+    "icon.png",
     "README.md",
     "README.en.md",
     "LICENSE",
