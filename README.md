@@ -2,9 +2,11 @@
 
 [![dsh.so install · dsh 0.2.3-alpha.2](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.2.3-alpha.2.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
 
-给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）Web 界面的一组可单独开关的界面微调：左侧栏的标题加粗、会话状态底纹与上下框线；输入区的 @ 文件名宽度与模型供应商标签；输入框下方的精确缓存命中率、上下文占用分级与 DeepSeek 余额胶囊（峰谷用 `¥` / `¥¥` 标记：`¥` 谷时，`¥¥` 峰时）。只改显示，不动模型交互。
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）界面的一组可单独开关的界面微调：左侧栏的标题加粗、会话状态底纹与上下框线；输入区的 @ 文件名宽度与模型供应商标签；输入框下方的精确缓存命中率、上下文占用分级与 DeepSeek 余额胶囊（峰谷用 `¥` / `¥¥` 标记：`¥` 谷时，`¥¥` 峰时）。只改显示，不动模型交互。
 
 全部开关在 **设置 → 插件 → 界面微调**，默认全开。
+
+平台：DSH Web（0.3.0-rc.2）与 Windows 桌面版已验证；macOS 未实测。
 
 ![界面预览](docs/preview.png)
 

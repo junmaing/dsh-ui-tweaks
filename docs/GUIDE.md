@@ -2,7 +2,7 @@
 
 [Back to README](../README.en.md)
 
-A switchable set of Web UI refinements for DSH Web, eight in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+A switchable set of DSH UI refinements, eight in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
 
 The switches live in **Settings → Plugins → UI Tweaks** and default to on.
 
@@ -55,7 +55,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
 
 ## Install
 
-Requires DSH Web; verified on **0.3.0-rc.2** (the sidebar status-colour fix in this release).
+Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.2** (the sidebar status-colour fix in this release) and the Windows desktop app are verified; macOS is untested.
 
 From npm:
 
