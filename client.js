@@ -165,9 +165,14 @@ window.__ModuleLoader__.load({
          by the CSS-module local name, so a rebuild that reshuffles class hashes
          still matches. */
       const browserRoot = '*:has(> [class*="listArea"])';
-      const runningRow = `${row}:has(svg[data-state="ongoing"])`;
-      const doneRow = `${row}:has(> span:first-child [data-state="done"])`;
-      const warningRow = `${row}:has(> span:first-child [data-state="warning"])`;
+      /* The status slot is the row's first cell. DSH 0.3 renders the live
+         spinner as nested spans and older releases as an svg, but both put
+         data-state on the element inside that first cell, so match the slot
+         rather than the tag. */
+      const statusSlot = '> span:first-child';
+      const runningRow = `${row}:has(${statusSlot} [data-state="ongoing"])`;
+      const doneRow = `${row}:has(${statusSlot} [data-state="done"])`;
+      const warningRow = `${row}:has(${statusSlot} [data-state="warning"])`;
 
       /* One switch drives all three status tints. Each row keeps its own accent
          color, so running, completed, and waiting stay recognizable while
@@ -438,12 +443,13 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
 }
 ` : ''}
 
-/* The leading cell colors every status icon with the tertiary label color; recolor and thicken only the live spinner. */
-[data-row-key^="session:"] svg[data-state="ongoing"] {
+/* The leading cell colors every status icon with the tertiary label color; recolor the live spinner. DSH 0.3's loader is a span, older releases use an svg. */
+[data-row-key^="session:"] > span:first-child [data-state="ongoing"] {
   color: var(--dsw-alias-state-business-primary);
 }
 
-[data-row-key^="session:"] svg[data-state="ongoing"] circle {
+/* Legacy svg spinner (DSH 0.2.x): keep the thicker arc. */
+[data-row-key^="session:"] > span:first-child svg[data-state="ongoing"] circle {
   stroke-width: 2.5;
 }
 

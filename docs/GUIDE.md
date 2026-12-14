@@ -55,7 +55,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
 
 ## Install
 
-Requires DSH Web; verified on **0.2.2-rc.5**.
+Requires DSH Web; verified on **0.3.0-rc.2** (the sidebar status-colour fix in this release).
 
 From npm:
 
