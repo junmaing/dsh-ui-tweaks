@@ -413,16 +413,18 @@ ${options.slimSidebar ? `
      with an account row and slot-injected actions. Fold those into the areas
      that already exist rather than adding a second toolbar.
 
-     Top row (Web/Linux-style only; Windows and macOS keep their native titlebar
-     geometry): the account avatar takes the logo slot, the fish mark moves into
-     the existing New Session bar, and that bar is lifted into the same row,
-     between the avatar and the collapse button. The bar stays the host's own
-     button, so its shortcut tooltip and click path are untouched. */
-  html:not([data-windows-titlebar]) div[class*="_root"]:has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) {
+     Top row (all expanded layouts except macOS desktop): the account avatar
+     takes the logo slot, the fish mark moves into the existing New Session
+     bar, and that bar is lifted into the same row. On Web/Linux the bar sits
+     between the avatar and the collapse button; on Windows the collapse
+     button stays in the native titlebar, so the bar runs to the sidebar edge.
+     The bar stays the host's own button, so its shortcut tooltip and click
+     path are untouched. */
+  html:not([data-platform="darwin"]) div[class*="_root"]:has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) {
     position: relative;
   }
 
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_logoRow"] {
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_logoRow"] {
     height: 40px;
     padding: 4px 0 4px 8px;
     justify-content: flex-end;
@@ -435,11 +437,11 @@ ${options.slimSidebar ? `
      them so the 32px top-row buttons and the 32px panel buttons are separated
      by 4px — the same visible gap the 22px Session rows have between their
      20px text lines (2px line slack + 2px row gap). */
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] {
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] {
     margin-top: 0;
   }
 
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] > [class*="_scrollArea"] {
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] > [class*="_scrollArea"] {
     grid-template-rows: 0 max-content 2px max-content;
   }
 
@@ -483,7 +485,7 @@ ${options.slimSidebar ? `
     visibility: hidden;
   }
 
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] {
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] {
     position: absolute;
     top: 10px;
     left: 48px;
@@ -494,7 +496,14 @@ ${options.slimSidebar ? `
     align-items: center;
   }
 
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
+  /* Windows keeps its collapse button in the native titlebar, so the lifted
+     New Session bar uses the sidebar's content edge instead of reserving the
+     28px toggle slot at the right of the row. */
+  html[data-windows-titlebar] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] {
+    right: 8px;
+  }
+
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
     height: 32px;
     padding: 4px 10px;
   }
@@ -637,9 +646,10 @@ ${options.slimSidebar ? `
     display: none;
   }
 
-  /* The Web/Linux top row is 40px tall (32px buttons + 4px inset); center the
-     fixed avatar on that row instead of the generic 44px-row offset. */
-  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
+  /* The Web/Linux and Windows top rows are 40px tall (32px buttons + 4px
+     inset); center the fixed avatar on that row instead of the generic
+     44px-row offset. */
+  html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
     top: calc(anchor(top) + 4px);
   }
 
