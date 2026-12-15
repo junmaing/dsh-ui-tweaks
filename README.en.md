@@ -1,6 +1,6 @@
 # dsh-ui-tweaks
 
-[![dsh.so install · dsh 0.2.3-alpha.2](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.2.3-alpha.2.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
+[![dsh.so install · dsh 0.3.0-alpha.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-alpha.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
 
 A switchable set of UI refinements for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): bold sidebar titles, session status tints and area rules; full-width `@` file names and a model provider label in the composer; a precise cache hit rate, context occupancy thresholds, and a DeepSeek balance capsule below the composer (peak/valley marked with `¥` / `¥¥`: `¥` valley, `¥¥` peak). Display only — model calls and tool flow are untouched.
 
