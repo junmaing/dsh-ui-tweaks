@@ -1,11 +1,11 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "type": "module",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Eight switchable DeepSeek Harness UI refinements in three groups — sidebar (bold titles, session status tints, area rules), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
+  "description": "Ten switchable DeepSeek Harness UI refinements in three groups — sidebar (bold titles, session status tints and workspace status dots, area rules, compact workspace rows, streamlined sidebar), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
