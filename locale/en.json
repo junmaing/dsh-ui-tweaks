@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "UI Tweaks",
-    "description": "Eight independently switchable DSH UI refinements in three groups — sidebar (bold titles, session status tints, area rules), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
+    "description": "Ten independently switchable DSH UI refinements in three groups — sidebar (bold titles, session status tints and workspace status dots, area rules, compact workspace rows, streamlined sidebar), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -6,10 +6,13 @@ window.__ModuleLoader__.load({
     const PACKAGE = '@junmaing/dsh-ui-tweaks';
     const NS = 'ui-tweaks';
     const STORAGE_KEY = 'dsh-ui-tweaks';
+    const NICKNAME_KEY = 'dsh-ui-tweaks.nickname';
     const DEFAULTS = {
       bold: true,
       tint: true,
       listFrame: true,
+      compactRows: true,
+      slimSidebar: false,
       menuNameWide: true,
       providerModel: true,
       preciseCacheHit: true,
@@ -25,9 +28,13 @@ window.__ModuleLoader__.load({
       'settings.bold.title': '标题加粗',
       'settings.bold.description': '运行中的会话标题使用加粗字重。',
       'settings.tint.title': '会话状态底纹',
-      'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色。',
+      'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色；工作区行按这些状态显示提示点，顺序为黄、绿、蓝。',
       'settings.frame.title': '上下框线',
       'settings.frame.description': '侧栏会话区上下各一条 1px 线，并去掉列表底部渐隐。',
+      'settings.compactRows.title': '紧凑工作区行距',
+      'settings.compactRows.description': '工作区与会话行高从 32px 收到 22px，文字大小不变；一屏约多显示四成行。',
+      'settings.slimSidebar.title': '精简侧栏布局',
+      'settings.slimSidebar.description': '头像放到 Logo 位置（悬停显示昵称），大肥鱼 Logo 移进「新会话」按钮，新会话并入顶行；全局面板改成横向图标（悬停显示名称），顶栏与图标行的垂直间距收紧到与下方会话行距一致；侧栏底部只隐藏额外按钮与账号行，保留连接状态提示，提示消失后空间自动收回；底部渐隐去掉。',
       'settings.menuName.title': '文件名占满行宽',
       'settings.menuName.description': '取消 @ 菜单里文件名 40% 的宽度上限。',
       'settings.providerModel.title': '显示模型供应商',
@@ -67,9 +74,13 @@ window.__ModuleLoader__.load({
       'settings.bold.title': 'Bold title',
       'settings.bold.description': 'Use a heavier weight for a running Session title.',
       'settings.tint.title': 'Session status tints',
-      'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow.',
+      'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow; Workspace rows show the same status dots in yellow, green, blue order.',
       'settings.frame.title': 'Area rules',
       'settings.frame.description': '1px rules above and below the sidebar session area; drop the list bottom fade.',
+      'settings.compactRows.title': 'Compact workspace rows',
+      'settings.compactRows.description': 'Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen.',
+      'settings.slimSidebar.title': 'Streamlined sidebar',
+      'settings.slimSidebar.description': 'The account avatar takes the logo slot (hover shows the nickname), the fish mark moves inside New Session, which joins the top row; global panels become one icon row with hover labels, with the vertical gap between the top row and icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the connection-status notice below the list rule, and releases that space when the notice disappears; the bottom fade is removed.',
       'settings.menuName.title': 'Full-width file names',
       'settings.menuName.description': 'Drop the 40% width cap on file names in the @ menu.',
       'settings.providerModel.title': 'Show model provider',
@@ -230,6 +241,64 @@ ${options.tint ? `
     background: var(--dsh-session-tint);
     pointer-events: none;
   }
+
+  /* Workspace status dots are written onto the Workspace row by
+     WorkspaceStatusProbe from the Host Workspace + Session status snapshots,
+     not from the rendered Session rows. Folding or unmounting the Session
+     list therefore cannot remove them. The value is a subset of "ygb" in
+     fixed yellow/green/blue order, and this stays under the same status-tint
+     preference: switching it off removes the fills and these summaries. */
+  [data-row-key^="workspace:"][data-dui-workspace-status] [class*="_projectText"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status] [class*="_projectText"]::before {
+    content: "";
+    display: block;
+    flex: none;
+    height: 6px;
+    width: 6px;
+    background-repeat: no-repeat;
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status] [class*="_projectText"] > [class*="_title"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="y"] [class*="_projectText"]::before {
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-warn-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="g"] [class*="_projectText"]::before {
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-success-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="b"] [class*="_projectText"]::before {
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-business-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="yg"] [class*="_projectText"]::before {
+    width: 14px;
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-warn-primary) 0 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, var(--dsw-alias-state-success-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="yb"] [class*="_projectText"]::before {
+    width: 14px;
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-warn-primary) 0 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, var(--dsw-alias-state-business-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="gb"] [class*="_projectText"]::before {
+    width: 14px;
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-success-primary) 0 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, var(--dsw-alias-state-business-primary) 0 3px, transparent 3.5px);
+  }
+
+  [data-row-key^="workspace:"][data-dui-workspace-status="ygb"] [class*="_projectText"]::before {
+    width: 22px;
+    background-image: radial-gradient(circle at 3px 3px, var(--dsw-alias-state-warn-primary) 0 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, var(--dsw-alias-state-success-primary) 0 3px, transparent 3.5px), radial-gradient(circle at 19px 3px, var(--dsw-alias-state-business-primary) 0 3px, transparent 3.5px);
+  }
 ` : ''}
 
   /* Running rows: colored title; weight follows the switch below.
@@ -310,10 +379,338 @@ ${options.listFrame ? `
      together: frame on, fade off; frame off, the stock fade returns.
      Reached as a later sibling of the tree rather than through a parent guard:
      :has() may not nest inside :has(), and a nested one voids the whole rule. */
-  ${treeList} ~ span:last-child {
+  ${treeList} ~ span:last-child,
+  [class*="_scrollFade"] {
     display: none;
   }
 ` : ''}}
+${options.compactRows ? `
+  /* Native Workspace and Session rows ship 32px tall around a 20px text line,
+     with a 2px gap between rows. A 22px row box leaves 1px above and below the
+     line, so with the 2px row gap the visible space between lines is 4px. The
+     host row action targets remain 24px and may extend 1px above/below the
+     row; their 16px layout footprint still centers them. The attribute pair
+     beats the host's class order-independently, so a CSS module rebuild cannot
+     silently restore the old height. Search results, section headers, and the
+     overflow control keep their shipped sizes. */
+  [data-row-key^="workspace:"][role="treeitem"],
+  [data-row-key^="session:"][role="treeitem"] {
+    height: 22px;
+  }
+` : ''}
+${options.slimSidebar ? `
+@supports selector(:has(*)) {
+  div[class*="_logoRow"] {
+    anchor-name: --dui-logo-row;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) button[class*="_newSession"] [class*="_newSessionLabel"] {
+    anchor-name: --dui-new-session-label;
+  }
+
+  /* The expanded sidebar's own chrome has a lot of dead height: a logo row
+     plus a full-width New Session bar, five stacked panel rows, and a footer
+     with an account row and slot-injected actions. Fold those into the areas
+     that already exist rather than adding a second toolbar.
+
+     Top row (Web/Linux-style only; Windows and macOS keep their native titlebar
+     geometry): the account avatar takes the logo slot, the fish mark moves into
+     the existing New Session bar, and that bar is lifted into the same row,
+     between the avatar and the collapse button. The bar stays the host's own
+     button, so its shortcut tooltip and click path are untouched. */
+  html:not([data-windows-titlebar]) div[class*="_root"]:has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) {
+    position: relative;
+  }
+
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_logoRow"] {
+    height: 40px;
+    padding: 4px 0 4px 8px;
+    justify-content: flex-end;
+    gap: 0;
+  }
+
+  /* The stock scroll viewport adds an 8px top grid row plus a 4px region
+     margin below the logo row. With the slim layout those spacers would make
+     the panel icons sit 18px below the New Session/avatar buttons. Remove
+     them so the 32px top-row buttons and the 32px panel buttons are separated
+     by 4px — the same visible gap the 22px Session rows have between their
+     20px text lines (2px line slack + 2px row gap). */
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] {
+    margin-top: 0;
+  }
+
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > [class*="_scrollRegion"] > [class*="_scrollArea"] {
+    grid-template-rows: 0 max-content 2px max-content;
+  }
+
+  /* The host fish mark is the same New Session shortcut as the bar below it.
+     Move the mark into that bar beside the label, and keep the bar's own
+     chat glyph as a 24×18 invisible slot so the label and centered group do
+     not jump. The brand element is left visible only as a decorative child:
+     it is pointer-transparent and its button chrome is hidden, so hover and
+     clicks belong to the real New Session button underneath. */
+  div[class*="_root"]:not([class*="_collapsed"]) > div[class*="_logoRow"] [class*="_brand"] {
+    position: fixed;
+    position-anchor: --dui-new-session-label;
+    left: calc(anchor(left) - 30px);
+    top: calc(anchor(top) + 2px);
+    z-index: 3;
+    flex: none;
+    width: 24px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) > div[class*="_logoRow"] [class*="_brand"] [class*="_brandIdentity"],
+  div[class*="_root"]:not([class*="_collapsed"]) > div[class*="_logoRow"] [class*="_brand"] [class*="_brandMark"] {
+    visibility: visible;
+    pointer-events: none;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) > div[class*="_logoRow"] [class*="_brand"] [class*="_brandName"] {
+    display: none;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) button[class*="_newSession"] [class*="_newSessionContent"] > svg {
+    width: 24px;
+    height: 18px;
+    visibility: hidden;
+  }
+
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] {
+    position: absolute;
+    top: 10px;
+    left: 48px;
+    right: 44px;
+    height: 32px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
+    height: 32px;
+    padding: 4px 10px;
+  }
+
+  /* Panel entries become one horizontal icon row. Each row keeps its 32px
+     hit target, its aria-label and its host click handler; only the visible
+     title and the hover-only pin affordance go away. The rail keeps its stock
+     vertical icon layout. */
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] > * {
+    flex: 0 0 32px;
+    width: 32px;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] [class*="_panelEntry"] {
+    width: 32px;
+    height: 32px;
+    border-inline: 0;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] button[class*="_panelRow"] {
+    position: relative;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border-inline: 0;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] [class*="_panelTitle"],
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] [class*="_panelTrailing"],
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] [class*="_panelUnpin"] {
+    display: none;
+  }
+
+  /* Tooltips: the host disables its Tooltip while the sidebar is expanded,
+     since the label used to sit beside the icon. The label node is still
+     rendered, so an icon-only row can bring it back as a hover/focus label.
+     Positioning it from the button keeps the tooltip attached through a
+     resize; z-index puts it above the Workspace list that follows the nav. */
+  div[class*="_root"]:not([class*="_collapsed"]) nav[class*="_panelList"] button[class*="_panelRow"]:is(:hover, :focus-visible) > span[class*="_panelTitle"] {
+    display: block;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 50;
+    padding: 3px 7px;
+    border-radius: var(--dsw-radius-sm);
+    background: var(--dsw-alias-tooltip-bg);
+    color: var(--dsw-alias-tooltip-label);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: none;
+  }
+
+  /* Footer: the injected actions (plugin market today, any future footer slot)
+     stay hidden, but the host's connection indicator must keep working. It is
+     a direct, conditionally mounted child of the settings trigger row, so the
+     footer takes its natural height only while that indicator exists (below
+     the list rule) and collapses back to zero when it unmounts. */
+  /* Scope to the sidebar footArea. The host question composer also uses a
+     CSS-module footerActions class for its Skip/Submit buttons; a bare
+     _footerActions substring selector would hide those while answering a
+     question in the conversation. */
+  [class*="_footArea"] > [class*="_footerActions"] {
+    display: none;
+  }
+
+  [class*="_footArea"] {
+    height: 0;
+    min-height: 0;
+    overflow: visible;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) [class*="_footArea"]:has([class*="_triggerRow"] > [class*="_indicator"]:is([data-phase], [role="status"])) {
+    height: auto;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* The account launcher is out of flow (the avatar is fixed above), so the
+     connection pill sits at the footer's left edge instead of being pushed
+     right by the 260px launcher box. */
+  div[class*="_root"]:not([class*="_collapsed"]) [data-slot="sidebar.settings"] [data-slot="settings.launcher"] > [class*="_root"] {
+    display: contents;
+  }
+
+  /* The account menu is anchored to its wrapper, not to the button, so the
+     wrapper moves to the logo's slot at the top-left of the expanded sidebar
+     and stays an anchor for the host menu. The trigger keeps its original
+     event handlers and aria-label; only its label and width go away. */
+  div[class*="_root"]:not([class*="_collapsed"]) [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
+    position: fixed;
+    position-anchor: --dui-logo-row;
+    left: calc(anchor(left) + 8px);
+    top: calc(anchor(top) + 6px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) [data-slot="sidebar.settings"] button[aria-haspopup="menu"] {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline: 0;
+    border-radius: 50%;
+    background: transparent;
+    justify-content: center;
+    gap: 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]) [data-slot="sidebar.settings"] button[aria-haspopup="menu"] > span[class*="_label"] {
+    display: none;
+  }
+
+  /* The Web/Linux top row is 40px tall (32px buttons + 4px inset); center the
+     fixed avatar on that row instead of the generic 44px-row offset. */
+  html:not([data-windows-titlebar]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
+    top: calc(anchor(top) + 4px);
+  }
+
+  /* In the collapsed rail the avatar stays at the top-left and the fish/expand
+     toggle moves down beneath it. This is the Web/Linux rail where the toggle
+     lives in the logo row; Windows' titlebar toggle and macOS' top strip keep
+     their native geometry. */
+  html:not([data-windows-titlebar]):not([data-platform="darwin"]) div[class*="_root"][class*="_collapsed"] > div[class*="_logoRow"] {
+    margin-top: 34px;
+  }
+
+  html:not([data-windows-titlebar]):not([data-platform="darwin"]) div[class*="_root"][class*="_collapsed"] [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
+    position: fixed;
+    left: 10px;
+    top: 12px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  html:not([data-windows-titlebar]):not([data-platform="darwin"]) div[class*="_root"][class*="_collapsed"] [data-slot="sidebar.settings"] button[aria-haspopup="menu"] {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline: 0;
+    border-radius: 50%;
+    background: transparent;
+    justify-content: center;
+    gap: 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Nickname tooltip for the avatar, using the host's own tooltip tokens so
+     it matches the dark bubbles elsewhere in the app. The text is mirrored
+     from the account label onto data-dui-nickname by useAvatarNickname. */
+  [data-slot="sidebar.settings"] button[aria-haspopup="menu"][data-dui-nickname]::after {
+    content: attr(data-dui-nickname);
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 8px);
+    z-index: 70;
+    padding: 3px 7px;
+    border-radius: var(--dsw-radius-sm);
+    background: var(--dsw-alias-tooltip-bg);
+    color: var(--dsw-alias-tooltip-label);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  [data-slot="sidebar.settings"] button[aria-haspopup="menu"][data-dui-nickname]:is(:hover, :focus-visible):not([aria-expanded="true"])::after {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+` : ''}
 ${options.balancePill ? `
 /* ── Composer balance capsule ────────────────────────────────────────────
    One capsule in the dock, 22px tall like the readings the host already puts
@@ -603,9 +1000,206 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
 `;
     }
 
+    /**
+     * Mirror the account nickname onto the avatar trigger as a data attribute.
+     *
+     * The host removes the nickname label in the collapsed rail, so the label
+     * is copied into a small localStorage cache while it exists. The CSS then
+     * owns the tooltip presentation; the host markup is never rewritten. The
+     * observer is scoped to the sidebar root (not the streaming transcript)
+     * and updates when the account row remounts or changes name.
+     *
+     * @param {boolean} enabled - whether the avatar tooltip is on.
+     */
+    function useAvatarNickname(enabled) {
+      React.useEffect(() => {
+        if (!enabled) return undefined;
+        let rootObserver = null;
+        let waitObserver = null;
+        let observedRoot = null;
+        let nickname = '';
+        try {
+          nickname = window.localStorage.getItem(NICKNAME_KEY) || '';
+        } catch {
+          /* storage unavailable: the nickname still comes from the label */
+        }
+
+        const apply = () => {
+          const trigger = document.querySelector(
+            '[data-slot="sidebar.settings"] button[aria-haspopup="menu"]',
+          );
+          if (trigger === null) return;
+          const label = trigger.querySelector(':scope > span[class*="_label"]');
+          const text = label === null
+            ? ''
+            : (label.textContent || '')
+              .replace(/\p{Co}/gu, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+          if (text !== '' && text !== nickname) {
+            nickname = text;
+            try {
+              window.localStorage.setItem(NICKNAME_KEY, nickname);
+            } catch {
+              /* storage unavailable: keep the in-memory copy */
+            }
+          }
+          if (nickname === '') trigger.removeAttribute('data-dui-nickname');
+          else trigger.setAttribute('data-dui-nickname', nickname);
+        };
+
+        const connect = () => {
+          const root = document.querySelector(
+            'div[class*="_root"]:has(> div[class*="_logoRow"])',
+          );
+          if (root === observedRoot) {
+            apply();
+            return;
+          }
+          if (rootObserver !== null) rootObserver.disconnect();
+          observedRoot = root;
+          if (root === null) return;
+          rootObserver = new MutationObserver(apply);
+          rootObserver.observe(root, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+          if (waitObserver !== null) {
+            waitObserver.disconnect();
+            waitObserver = null;
+          }
+          apply();
+        };
+
+        connect();
+        if (observedRoot === null) {
+          waitObserver = new MutationObserver(connect);
+          waitObserver.observe(document.body, { childList: true, subtree: true });
+        }
+
+        return () => {
+          if (rootObserver !== null) rootObserver.disconnect();
+          if (waitObserver !== null) waitObserver.disconnect();
+          const trigger = document.querySelector(
+            '[data-slot="sidebar.settings"] button[aria-haspopup="menu"]',
+          );
+          if (trigger !== null) trigger.removeAttribute('data-dui-nickname');
+        };
+      }, [enabled]);
+    }
+
+    /**
+     * Mirror each Workspace's Session status summary onto its row.
+     *
+     * The rendered Session rows disappear when a Workspace is folded, so the
+     * summary is derived from the Host Workspace snapshot and the Session
+     * status table instead. The row attribute is preserved across folds and
+     * is re-applied if React replaces the row. The probe is only mounted while
+     * the existing status-tint preference is on.
+     *
+     * @param {object} props - shell.overlay standard hooks.
+     * @returns {null} no markup.
+     */
+    function WorkspaceStatusProbe(props) {
+      const useWorkspaces = props.useWorkspaces;
+      const useSessionStatus = props.useSessionStatus;
+      const workspaces = useWorkspaces((snapshot) => snapshot);
+      const statuses = useSessionStatus((snapshot) => snapshot);
+
+      React.useEffect(() => () => {
+        for (const row of document.querySelectorAll('[data-dui-workspace-status]')) {
+          row.removeAttribute('data-dui-workspace-status');
+        }
+      }, []);
+
+      React.useEffect(() => {
+        const archived = new Set(workspaces.archivedSessionIds ?? []);
+        const summary = new Map();
+        for (const workspace of workspaces.items ?? []) {
+          const flags = { y: false, g: false, b: false };
+          for (const sessionId of workspace.sessionIds ?? []) {
+            if (archived.has(sessionId)) continue;
+            const status = statuses.get(sessionId);
+            if (status === undefined) continue;
+            /* Match the Session row's primary status precedence:
+               pending > running > completed. */
+            if (status.pendingInteraction !== undefined) flags.y = true;
+            else if (status.running === true) flags.b = true;
+            else if (status.completionUnread === true && status.completionFailed !== true) flags.g = true;
+          }
+          let value = '';
+          if (flags.y) value += 'y';
+          if (flags.g) value += 'g';
+          if (flags.b) value += 'b';
+          if (value !== '') summary.set(workspace.workspaceId, value);
+        }
+
+        const apply = () => {
+          for (const row of document.querySelectorAll('[data-row-key^="workspace:"]')) {
+            const key = row.getAttribute('data-row-key') ?? '';
+            const workspaceId = key.slice('workspace:'.length);
+            const value = summary.get(workspaceId);
+            if (value === undefined) row.removeAttribute('data-dui-workspace-status');
+            else row.setAttribute('data-dui-workspace-status', value);
+          }
+        };
+
+        apply();
+        const findRoot = () => document.querySelector(
+          'div[class*="_root"]:has(> div[class*="_logoRow"])',
+        );
+        let rootObserver = null;
+        let waitObserver = null;
+        let observedRoot = null;
+        const connect = () => {
+          const root = findRoot();
+          if (root === observedRoot) {
+            apply();
+            return;
+          }
+          if (rootObserver !== null) rootObserver.disconnect();
+          observedRoot = root;
+          if (root === null) return;
+          rootObserver = new MutationObserver(apply);
+          rootObserver.observe(root, { childList: true, subtree: true });
+          if (waitObserver !== null) {
+            waitObserver.disconnect();
+            waitObserver = null;
+          }
+          apply();
+        };
+
+        connect();
+        if (observedRoot === null) {
+          waitObserver = new MutationObserver(connect);
+          waitObserver.observe(document.body, { childList: true, subtree: true });
+        }
+
+        return () => {
+          if (rootObserver !== null) rootObserver.disconnect();
+          if (waitObserver !== null) waitObserver.disconnect();
+        };
+      }, [workspaces, statuses]);
+
+      return null;
+    }
+
     /** Style-only overlay entry: the sheet's lifetime follows the slot registration. */
-    function UiTweaksStyles() {
-      return h('style', { 'data-dsh-ui-tweaks': '' }, buildCss(useOptions()));
+    function UiTweaksStyles(props) {
+      const current = useOptions();
+      useAvatarNickname(current.slimSidebar);
+      const probe = current.tint
+        && typeof props.useWorkspaces === 'function'
+        && typeof props.useSessionStatus === 'function'
+        ? h(WorkspaceStatusProbe, {
+          useWorkspaces: props.useWorkspaces,
+          useSessionStatus: props.useSessionStatus,
+        })
+        : null;
+      return h(React.Fragment, null,
+        h('style', { 'data-dsh-ui-tweaks': '' }, buildCss(current)),
+        probe);
     }
 
     /**
@@ -1034,6 +1628,8 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       bold: { title: 'settings.bold.title', description: 'settings.bold.description' },
       tint: { title: 'settings.tint.title', description: 'settings.tint.description' },
       listFrame: { title: 'settings.frame.title', description: 'settings.frame.description' },
+      compactRows: { title: 'settings.compactRows.title', description: 'settings.compactRows.description' },
+      slimSidebar: { title: 'settings.slimSidebar.title', description: 'settings.slimSidebar.description' },
       menuNameWide: { title: 'settings.menuName.title', description: 'settings.menuName.description' },
       providerModel: { title: 'settings.providerModel.title', description: 'settings.providerModel.description' },
       preciseCacheHit: { title: 'settings.preciseCacheHit.title', description: 'settings.preciseCacheHit.description' },
@@ -1045,7 +1641,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
        because the README used to render above it, not because a group hides
        something. */
     const GROUPS = [
-      { id: 'sidebar', title: 'settings.group.sidebar', items: ['bold', 'tint', 'listFrame'] },
+      { id: 'sidebar', title: 'settings.group.sidebar', items: ['bold', 'tint', 'listFrame', 'compactRows', 'slimSidebar'] },
       { id: 'composer', title: 'settings.group.composer', items: ['menuNameWide', 'providerModel'] },
       { id: 'data', title: 'settings.group.data', items: ['preciseCacheHit', 'contextTint', 'balancePill'] },
     ];

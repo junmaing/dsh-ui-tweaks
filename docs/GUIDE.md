@@ -2,17 +2,43 @@
 
 [Back to README](../README.en.md)
 
-A switchable set of DSH UI refinements, eight in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+A switchable set of DSH UI refinements, ten in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
 
-The switches live in **Settings → Plugins → UI Tweaks** and default to on.
+The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar is off by default and the rest default to on.
 
 ## Sidebar UI tweaks
 
 | Switch | Default | Effect |
 |---|---|---|
 | Bold title | on | Sidebar title of a running Session at weight 600 |
-| Session status tints | on | Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow |
+| Session status tints | on | Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded |
 | Area rules | on | 1px rules above and below the sidebar session area; the list's bottom fade is dropped |
+| Compact workspace rows | on | Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen. Multi-line 48px search results keep their shipped size |
+| Streamlined sidebar | off | The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows / macOS desktop keep their native titlebar and skip the logo-row reflow; the rest still applies |
+
+### Switch comparisons
+
+Each image shows off on the left and on on the right (demo data).
+
+**Bold title**
+
+![Bold title: off / on](sidebar-bold.png)
+
+**Session status tints** (including Workspace status dots)
+
+![Session status tints: off / on](sidebar-tint.png)
+
+**Area rules**
+
+![Area rules: off / on](sidebar-rules.png)
+
+**Compact workspace rows**
+
+![Compact workspace rows: off / on](sidebar-compact.png)
+
+**Streamlined sidebar**
+
+![Streamlined sidebar: off / on](sidebar-slim.png)
 
 ## Composer UI tweaks
 
@@ -31,8 +57,8 @@ The switches live in **Settings → Plugins → UI Tweaks** and default to on.
 
 ### Balance capsule
 
-![Valley](dock-valley.png)
-![Peak](dock-peak.png)
+![Valley: balance capsule shows ¥](dock-valley.png)
+![Peak: balance capsule shows ¥¥](dock-peak.png)
 
 - **Where**: the row of readings below the composer card, to the right of the host's context ring.
 - **Pricing tier**: `¥` for the valley rate and `¥¥` for the peak rate. The marker is language-neutral and does not change with the interface language; hover and screen readers still spell out “valley / peak”, the current window, and the countdown to the next switch.
