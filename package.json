@@ -1,6 +1,6 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "type": "module",
   "publishConfig": {
     "access": "public"

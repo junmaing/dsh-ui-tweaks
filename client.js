@@ -508,6 +508,42 @@ ${options.slimSidebar ? `
     padding: 4px 10px;
   }
 
+  /* macOS desktop has a host-rendered top strip (52px tall, holding the
+     collapse button) above a 60px logoRow that overlaps the strip by 12px.
+     Keep that strip and its toggle untouched, collapse the now-empty logoRow
+     out of the flow, and place the avatar and New Session on one row below
+     the strip. The avatar is fixed to the logoRow anchor; the row starts
+     8px below that anchor so it clears the strip's toggle. */
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > div[class*="_logoRow"] {
+    height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > div[class*="_newSessionRow"] {
+    height: 32px;
+    margin: 8px 0 4px 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
+    height: 32px;
+    padding: 4px 10px;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > [class*="_scrollRegion"] {
+    margin-top: 0;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > [class*="_scrollRegion"] > [class*="_scrollArea"] {
+    grid-template-rows: 0 max-content 2px max-content;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) [data-slot="sidebar.settings"] span:has(> button[aria-haspopup="menu"]) {
+    top: calc(anchor(top) + 8px);
+  }
+
   /* Panel entries become one horizontal icon row. Each row keeps its 32px
      hit target, its aria-label and its host click handler; only the visible
      title and the hover-only pin affordance go away. The rail keeps its stock
