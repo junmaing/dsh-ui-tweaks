@@ -45,7 +45,16 @@ Each image shows off on the left and on on the right (demo data).
 | Switch | Default | Effect |
 |---|---|---|
 | Full-width file names | on | Drops the 40% width cap on file names in the `@` menu |
-| Show model provider | on | The composer selector shows “provider / model” and is tinted by provider: the official DeepSeek API is blue, other providers are yellow |
+| Show model provider | on | The selector is tinted by provider: the official DeepSeek API is blue, other providers are yellow; the trigger shows only the model name and reasoning depth, with the full provider in the hover title and dropdown groups |
+
+### Model aliases
+
+In the plugin settings page's “Model aliases” card, pick a model from the host catalog (options read “provider / model name”), enter a custom display name, and save. Aliases live in browser-local `localStorage` and apply only to this browser:
+
+- The model button beside the composer and the dropdown model list show the alias; the reasoning depth rendered separately by the host is unchanged.
+- The hover tooltip still shows the full “provider / model name · reasoning depth”.
+- To edit an alias, select the model in the dropdown (the current alias fills the name field), change it, and press “Save”.
+- Select a model and use “Clear”, press “Remove” in the list, or save an empty name to restore the default name.
 
 ## Readout UI tweaks
 
@@ -81,7 +90,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
 
 ## Install
 
-Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.2** (the sidebar status-colour fix in this release) and the Windows desktop app are verified; macOS is untested.
+Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.4** (compatible since 0.3.0-rc.1; rc.2 fixed the sidebar status colour) and the Windows desktop app are verified; macOS is untested.
 
 From npm:
 

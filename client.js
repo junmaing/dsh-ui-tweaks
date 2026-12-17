@@ -38,7 +38,21 @@ window.__ModuleLoader__.load({
       'settings.menuName.title': '文件名占满行宽',
       'settings.menuName.description': '取消 @ 菜单里文件名 40% 的宽度上限。',
       'settings.providerModel.title': '显示模型供应商',
-      'settings.providerModel.description': '模型选择器显示「供应商 / 模型」，并按供应商上底色：DeepSeek 官方 API 显示蓝色，其余供应商显示黄色。',
+      'settings.providerModel.description': '模型选择器按供应商上底色：DeepSeek 官方 API 显示蓝色，其余供应商显示黄色；触发按钮只显示模型名和推理深度，完整供应商在悬停提示和下拉列表中显示。',
+      'aliases.title': '模型别名',
+      'aliases.count': '{n} 个',
+      'aliases.description': '选择一个模型并写一个自定义显示名；输入框旁的模型按钮和下拉列表会显示别名，悬停提示仍显示完整的「供应商 / 模型」。',
+      'aliases.model': '模型',
+      'aliases.modelPlaceholder': '选择模型…',
+      'aliases.name': '自定义名称',
+      'aliases.namePlaceholder': '留空并保存可恢复默认名称',
+      'aliases.save': '保存',
+      'aliases.clear': '清除',
+      'aliases.remove': '移除',
+      'aliases.empty': '还没有自定义别名',
+      'aliases.loading': '正在加载模型列表…',
+      'aliases.loadError': '模型列表加载失败',
+      'aliases.retry': '重试',
       'settings.preciseCacheHit.title': '精确缓存命中率',
       'settings.preciseCacheHit.description': '在宿主显示的整数缓存命中率后面，追加三位小数的精确缓存命中率，例如 (97.432%)。',
       'settings.balancePill.title': '余额胶囊',
@@ -84,7 +98,21 @@ window.__ModuleLoader__.load({
       'settings.menuName.title': 'Full-width file names',
       'settings.menuName.description': 'Drop the 40% width cap on file names in the @ menu.',
       'settings.providerModel.title': 'Show model provider',
-      'settings.providerModel.description': 'The model selector shows “provider / model” and is tinted by provider: the official DeepSeek API is blue and other providers are yellow.',
+      'settings.providerModel.description': 'The model selector is tinted by provider: the official DeepSeek API is blue and other providers are yellow. The trigger shows only the model name and reasoning depth; the full provider stays in the hover title and the dropdown groups.',
+      'aliases.title': 'Model aliases',
+      'aliases.count': '{n} saved',
+      'aliases.description': 'Pick a model and write a custom display name. The model button and dropdown show the alias while the hover tooltip keeps the full “provider / model”.',
+      'aliases.model': 'Model',
+      'aliases.modelPlaceholder': 'Choose a model…',
+      'aliases.name': 'Custom name',
+      'aliases.namePlaceholder': 'Save empty to restore the default name',
+      'aliases.save': 'Save',
+      'aliases.clear': 'Clear',
+      'aliases.remove': 'Remove',
+      'aliases.empty': 'No custom aliases yet',
+      'aliases.loading': 'Loading models…',
+      'aliases.loadError': 'Failed to load models',
+      'aliases.retry': 'Retry',
       'settings.preciseCacheHit.title': 'Precise cache hit rate',
       'settings.preciseCacheHit.description': 'After the host’s whole-percent cache hit rate, append the precise cache hit rate to three decimals, such as (97.432%).',
       'settings.balancePill.title': 'Balance capsule',
@@ -156,6 +184,69 @@ window.__ModuleLoader__.load({
 
     function useOptions() {
       return React.useSyncExternalStore(subscribe, getOptions);
+    }
+
+    /* ---- Per-model display aliases (browser-local, like the switches) ---- */
+    const ALIAS_KEY = 'dsh-ui-tweaks.aliases';
+
+    function aliasKey(providerId, modelId) {
+      return JSON.stringify([providerId, modelId]);
+    }
+
+    function parseAliasKey(key) {
+      try {
+        const parsed = JSON.parse(key);
+        if (Array.isArray(parsed) && parsed.length === 2
+          && typeof parsed[0] === 'string' && typeof parsed[1] === 'string') {
+          return { providerId: parsed[0], modelId: parsed[1] };
+        }
+      } catch {
+        /* ignore malformed keys */
+      }
+      return null;
+    }
+
+    function readAliases() {
+      try {
+        const raw = window.localStorage.getItem(ALIAS_KEY);
+        if (raw === null) return {};
+        const parsed = JSON.parse(raw);
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+        const next = {};
+        for (const [key, value] of Object.entries(parsed)) {
+          if (parseAliasKey(key) === null) continue;
+          if (typeof value === 'string' && value.trim() !== '') next[key] = value.trim();
+        }
+        return next;
+      } catch {
+        return {};
+      }
+    }
+
+    let aliases = readAliases();
+
+    function getAliases() {
+      return aliases;
+    }
+
+    function useAliases() {
+      return React.useSyncExternalStore(subscribe, getAliases);
+    }
+
+    function setAlias(providerId, modelId, value) {
+      const key = aliasKey(providerId, modelId);
+      const trimmed = typeof value === 'string' ? value.trim() : '';
+      if ((aliases[key] || '') === trimmed) return;
+      const next = { ...aliases };
+      if (trimmed === '') delete next[key];
+      else next[key] = trimmed;
+      aliases = next;
+      try {
+        window.localStorage.setItem(ALIAS_KEY, JSON.stringify(aliases));
+      } catch {
+        /* storage unavailable: keep the in-memory copy */
+      }
+      for (const listener of [...listeners]) listener();
     }
 
     /**
@@ -1022,6 +1113,126 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   transform: translate(16px);
 }
 
+/* Model alias editor inside the configuration page. */
+.dui-alias-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+.dui-alias-desc {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dui-alias-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dui-alias-input,
+.dui-alias-select {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dui-alias-select { flex: 1 1 260px; cursor: pointer; }
+.dui-alias-input { flex: 1 1 180px; }
+.dui-alias-input::placeholder { color: var(--dsw-alias-label-tertiary); }
+.dui-alias-input:focus-visible,
+.dui-alias-select:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+.dui-alias-input:disabled,
+.dui-alias-select:disabled { opacity: .5; cursor: default; }
+
+.dui-alias-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.dui-alias-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 70%, transparent);
+}
+.dui-alias-btn:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+.dui-alias-btn:disabled { opacity: .45; cursor: default; }
+
+.dui-alias-status {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dui-alias-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dui-alias-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dui-alias-item:hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 70%, transparent);
+}
+
+.dui-alias-item-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.dui-alias-item-name {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dui-alias-item-full {
+  overflow-wrap: anywhere;
+}
+
 /* Composer model caption: the provider half of "provider / model", made loud
    enough to read at a glance without turning the whole control into a chip. */
 .dui-provider-bright {
@@ -1260,34 +1471,83 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     /**
-     * Composer trigger caption: provider display name / model display name.
+     * Composer trigger caption: model display name only.
      *
-     * The slot is also used for the dropdown's current-value row and its model
-     * options. Those stay model-only: the options are already grouped under the
-     * provider name, and only the control beside the input needs the provider.
-     * With the switch off this renders the host's own caption, so the slot never
-     * goes empty.
+     * The slot is shared by the dropdown's current-value row and its model
+     * options, which already stay model-only because they are grouped under the
+     * provider name. The trigger now follows the same rule: the provider is
+     * conveyed by the trigger tint and the dropdown grouping, while the full
+     * "provider / model" pair stays available as the label's hover title. The
+     * host appends its own reasoning-effort label after this slot, so the depth
+     * is never folded into or stripped from the model text. With the switch off
+     * this renders the host's own caption, so the slot never goes empty.
      *
      * @param {object} props - slot owner props.
      * @param {{ id: string, name: string }} props.provider - provider identity.
      * @param {{ id: string, name: string }} props.model - model catalog entry.
      * @param {'trigger' | 'menu' | 'option'} props.placement - render location.
-     * @returns {string} the label text.
+     * @returns {string|object} the label text or label node.
      */
     function ModelLabel({ provider, model, placement }) {
       const current = useOptions();
+      const aliases = useAliases();
+      const labelRef = React.useRef(null);
+      const providerName = provider === undefined || provider === null
+        ? ''
+        : displayName(provider.name, provider.id);
+      const modelName = model === undefined || model === null
+        ? ''
+        : displayName(model.name, model.id);
+      const customName = provider === undefined || provider === null
+        || model === undefined || model === null
+        ? ''
+        : aliases[aliasKey(provider.id, model.id)] || '';
+      const shownName = customName !== '' ? customName : modelName;
+      const showProviderTitle = current.providerModel || customName !== '';
+
+      /* The host keeps its own title on the trigger button ("model · effort"),
+         so a title on this inner label only covers the few pixels of the text.
+         Decorate the button itself instead, and restore it on cleanup. Aliases
+         keep the host's full model name in that title. */
+      React.useEffect(() => {
+        if (!showProviderTitle || placement !== 'trigger') return undefined;
+        if (providerName === '' || modelName === '') return undefined;
+        const span = labelRef.current;
+        if (span === null) return undefined;
+        const trigger = span.closest('button[class*="trigger"]');
+        if (trigger === null) return undefined;
+        const prefix = `${providerName} / `;
+        const decorate = () => {
+          const title = trigger.getAttribute('title');
+          if (title === null || title === '' || title.startsWith(prefix)) return;
+          trigger.setAttribute('title', `${prefix}${title}`);
+        };
+        decorate();
+        const observer = new MutationObserver(decorate);
+        observer.observe(trigger, { attributes: true, attributeFilter: ['title'] });
+        return () => {
+          observer.disconnect();
+          const title = trigger.getAttribute('title');
+          if (title !== null && title.startsWith(prefix)) {
+            trigger.setAttribute('title', title.slice(prefix.length));
+          }
+        };
+      }, [showProviderTitle, placement, providerName, modelName]);
+
       if (provider === undefined || provider === null) return '';
       if (model === undefined || model === null) return '';
-      const modelName = displayName(model.name, model.id);
-      if (!current.providerModel || placement !== 'trigger') return modelName;
+      const fullTitle = `${providerName} / ${modelName}`;
 
-      const providerName = displayName(provider.name, provider.id);
-      if (providerName === '') return modelName;
-      if (modelName === '') return h('span', { className: 'dui-provider-bright' }, providerName);
-      return [
-        h('span', { className: 'dui-provider-bright', key: 'provider' }, providerName),
-        ` / ${modelName}`,
-      ];
+      if (placement !== 'trigger') {
+        if (shownName === '') return '';
+        if (customName !== '') return h('span', { title: fullTitle }, shownName);
+        return modelName;
+      }
+
+      if (!showProviderTitle) return modelName;
+      if (providerName === '') return shownName;
+      if (shownName === '') return h('span', { className: 'dui-provider-bright' }, providerName);
+      return h('span', { ref: labelRef }, shownName);
     }
 
     /**
@@ -1725,16 +1985,183 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       ]);
     }
 
+    /**
+     * Model alias card: pick a model from the host catalog and give it a short
+     * display name. Aliases are browser-local overrides; the full provider and
+     * model names stay in the tooltip.
+     */
+    function ModelAliasCard({ t, loadCatalog }) {
+      const aliases = useAliases();
+      const [catalog, setCatalog] = React.useState({ status: 'loading', groups: [], error: '' });
+      const [selected, setSelected] = React.useState('');
+      const [name, setName] = React.useState('');
+      const loadRef = React.useRef(loadCatalog);
+      loadRef.current = loadCatalog;
+
+      const load = React.useCallback(() => {
+        let alive = true;
+        setCatalog((previous) => ({ ...previous, status: 'loading', error: '' }));
+        Promise.resolve()
+          .then(() => loadRef.current())
+          .then((response) => {
+            if (!alive) return;
+            if (response && response.ok && response.value) {
+              setCatalog({ status: 'ready', groups: response.value.groups || [], error: '' });
+            } else {
+              setCatalog({ status: 'error', groups: [], error: response && response.error && response.error.message ? response.error.message : '' });
+            }
+          })
+          .catch((error) => {
+            if (!alive) return;
+            setCatalog({ status: 'error', groups: [], error: error instanceof Error ? error.message : String(error) });
+          });
+        return () => { alive = false; };
+      }, []);
+
+      React.useEffect(() => load(), [load]);
+      React.useEffect(() => {
+        if (selected === '') return;
+        setName(aliases[selected] || '');
+      }, [selected, aliases]);
+
+      const entries = [];
+      for (const group of catalog.groups) {
+        for (const model of group.models || []) {
+          entries.push({
+            key: aliasKey(group.id, model.id),
+            providerName: group.name || group.id,
+            modelName: model.name || model.id,
+          });
+        }
+      }
+      const selectedEntry = entries.find((entry) => entry.key === selected) || null;
+      const selectedParsed = selected === '' ? null : parseAliasKey(selected);
+      const selectedMissing = selected !== '' && selectedEntry === null;
+      const aliasRows = Object.entries(aliases).map(([key, value]) => {
+        const parsed = parseAliasKey(key);
+        const entry = parsed === null
+          ? null
+          : entries.find((candidate) => candidate.key === key) || null;
+        const full = entry !== null
+          ? `${entry.providerName} / ${entry.modelName}`
+          : parsed !== null ? `${parsed.providerId} / ${parsed.modelId}` : key;
+        return { key, value, full, parsed };
+      }).sort((a, b) => a.full.localeCompare(b.full));
+
+      const onSave = () => {
+        if (selectedParsed === null) return;
+        setAlias(selectedParsed.providerId, selectedParsed.modelId, name);
+      };
+      const onRemove = (key) => {
+        const parsed = parseAliasKey(key);
+        if (parsed === null) return;
+        setAlias(parsed.providerId, parsed.modelId, '');
+      };
+      const onClear = () => {
+        setName('');
+        if (selectedParsed !== null) setAlias(selectedParsed.providerId, selectedParsed.modelId, '');
+      };
+
+      return h('section', { className: 'dui-card', 'aria-labelledby': 'dui-alias-title' }, [
+        h('header', { className: 'dui-card-head', key: 'head' }, [
+          h('h4', { className: 'dui-card-title', id: 'dui-alias-title', key: 'title' }, t('aliases.title')),
+          h('span', { className: 'dui-card-count', key: 'count' }, t('aliases.count', { n: aliasRows.length })),
+        ]),
+        h('div', { className: 'dui-alias-body', key: 'body' }, [
+          h('p', { className: 'dui-alias-desc', key: 'desc' }, t('aliases.description')),
+          catalog.status === 'loading'
+            ? h('p', { className: 'dui-alias-status', key: 'loading' }, t('aliases.loading'))
+            : null,
+          catalog.status === 'error'
+            ? h('div', { className: 'dui-alias-row', key: 'error' }, [
+                h('p', { className: 'dui-alias-status', key: 'text' },
+                  `${t('aliases.loadError')}${catalog.error === '' ? '' : `: ${catalog.error}`}`),
+                h('button', { type: 'button', className: 'dui-alias-btn', key: 'retry', onClick: load }, t('aliases.retry')),
+              ])
+            : null,
+          catalog.status === 'ready'
+            ? h('div', { className: 'dui-alias-row', key: 'form' }, [
+                h('select', {
+                  className: 'dui-alias-select',
+                  key: 'model',
+                  'aria-label': t('aliases.model'),
+                  value: selected,
+                  onChange: (event) => setSelected(event.target.value),
+                }, [
+                  h('option', { value: '', key: 'placeholder' }, t('aliases.modelPlaceholder')),
+                  catalog.groups.flatMap((group) => (group.models || []).map((model) => {
+                    const key = aliasKey(group.id, model.id);
+                    return h('option', {
+                      value: key,
+                      key,
+                    }, `${group.name || group.id} / ${model.name || model.id}`);
+                  })),
+                  selectedMissing
+                    ? h('option', { value: selected, key: 'selected-missing' },
+                        selectedParsed === null ? selected : `${selectedParsed.providerId} / ${selectedParsed.modelId}`)
+                    : null,
+                ]),
+                h('input', {
+                  className: 'dui-alias-input',
+                  key: 'name',
+                  type: 'text',
+                  maxLength: 60,
+                  'aria-label': t('aliases.name'),
+                  placeholder: t('aliases.namePlaceholder'),
+                  value: name,
+                  disabled: selectedParsed === null,
+                  onChange: (event) => setName(event.target.value),
+                }),
+                h('button', {
+                  type: 'button',
+                  className: 'dui-alias-btn',
+                  key: 'save',
+                  disabled: selectedParsed === null,
+                  onClick: onSave,
+                }, t('aliases.save')),
+                h('button', {
+                  type: 'button',
+                  className: 'dui-alias-btn',
+                  key: 'clear',
+                  disabled: selectedParsed === null,
+                  onClick: onClear,
+                }, t('aliases.clear')),
+              ])
+            : null,
+          aliasRows.length === 0
+            ? h('p', { className: 'dui-alias-status', key: 'empty' }, t('aliases.empty'))
+            : h('ul', { className: 'dui-alias-list', key: 'list' }, aliasRows.map((row) => h('li', {
+              className: 'dui-alias-item',
+              key: row.key,
+            }, [
+              h('span', { className: 'dui-alias-item-text', key: 'text' }, [
+                h('span', { className: 'dui-alias-item-name', key: 'alias' }, row.value),
+                h('span', { className: 'dui-alias-item-full', key: 'full' }, `— ${row.full}`),
+              ]),
+              h('button', {
+                type: 'button',
+                className: 'dui-alias-btn',
+                key: 'remove',
+                'aria-label': `${t('aliases.remove')} ${row.value}`,
+                onClick: () => onRemove(row.key),
+              }, t('aliases.remove')),
+            ]))),
+        ]),
+      ]);
+    }
+
     /** This bundle's own configuration page (Plugins -> this bundle). */
     function OptionsPage(props) {
       const t = props.translate ?? props.t ?? ((key) => key);
       const current = useOptions();
-      return h('div', { className: 'dui-groups' },
-        GROUPS.map((group) => h(PreferenceGroup, { key: group.id, group, t, current })));
+      return h('div', { className: 'dui-groups' }, [
+        ...GROUPS.map((group) => h(PreferenceGroup, { key: group.id, group, t, current })),
+        h(ModelAliasCard, { key: 'aliases', t, loadCatalog: props.loadCatalog }),
+      ]);
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'remote', 'remote.models'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-tweaks: dictionaries');
         const translate = ctx.locale.bind(NS);
@@ -1750,7 +2177,10 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           name: 'plugins.bundle.config',
           key: PACKAGE,
           locale: NS,
-          inject: () => ({ translate }),
+          inject: () => ({
+            translate,
+            loadCatalog: () => ctx.remote.models.catalog(),
+          }),
         }, OptionsPage));
 
         ctx.slots.inject('conversation.input.model.label', () => ctx.slots.register({
