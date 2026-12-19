@@ -14,7 +14,7 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
 | Session status tints | on | Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded |
 | Area rules | on | 1px rules above and below the sidebar session area; the list's bottom fade is dropped |
 | Compact workspace rows | on | Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen. Multi-line 48px search results keep their shipped size |
-| Streamlined sidebar | off | The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows / macOS desktop keep their native titlebar and skip the logo-row reflow; the rest still applies |
+| Streamlined sidebar | off | The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies |
 
 ### Switch comparisons
 
@@ -45,7 +45,16 @@ Each image shows off on the left and on on the right (demo data).
 | Switch | Default | Effect |
 |---|---|---|
 | Full-width file names | on | Drops the 40% width cap on file names in the `@` menu |
-| Show model provider | on | The composer selector shows “provider / model” and is tinted by provider: the official DeepSeek API is blue, other providers are yellow |
+| Show model provider | on | The selector is tinted by provider: the official DeepSeek API is blue, other providers are yellow; the trigger shows only the model name and reasoning depth, with the full provider in the hover title and dropdown groups |
+
+### Model aliases
+
+In the plugin settings page's “Model aliases” card, pick a model from the host catalog (options read “provider / model name”), enter a custom display name, and save. Aliases live in browser-local `localStorage` and apply only to this browser:
+
+- The model button beside the composer and the dropdown model list show the alias; the reasoning depth rendered separately by the host is unchanged.
+- The hover tooltip still shows the full “provider / model name · reasoning depth”.
+- To edit an alias, select the model in the dropdown (the current alias fills the name field), change it, and press “Save”.
+- Select a model and use “Clear”, press “Remove” in the list, or save an empty name to restore the default name.
 
 ## Readout UI tweaks
 
@@ -81,7 +90,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
 
 ## Install
 
-Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.2** (the sidebar status-colour fix in this release) and the Windows desktop app are verified; macOS is untested.
+Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.4** (compatible since 0.3.0-rc.1; rc.2 fixed the sidebar status colour) and the Windows desktop app are verified; macOS is untested.
 
 From npm:
 

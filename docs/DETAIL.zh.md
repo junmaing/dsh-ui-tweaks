@@ -1,4 +1,4 @@
-[![dsh.so 风险等级：低](https://cdn.dsh.so/badge/dsh-ui-tweaks-junmaing.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge) [![dsh.so 安装验证 · dsh 0.3.0-alpha.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-alpha.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
+[![dsh.so 风险等级：低](https://cdn.dsh.so/badge/dsh-ui-tweaks-junmaing.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge) [![dsh.so 安装验证 · dsh 0.3.0-rc.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
 
 ![界面预览：左侧栏、输入区与输入框下方读数](preview.png)
 

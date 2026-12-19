@@ -1,0 +1,30 @@
+name: DSH upstream version watch
+
+on:
+  schedule:
+    # Weekly, Monday 02:00 UTC = 10:00 Asia/Shanghai.
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dsh-upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check @deepseek-ai/dsh dist-tags
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/check-dsh-upstream.mjs --issue
