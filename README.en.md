@@ -1,6 +1,6 @@
 # dsh-ui-tweaks
 
-[![dsh.so risk: low](https://cdn.dsh.so/badge/dsh-ui-tweaks-junmaing.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge) [![dsh.so install · dsh 0.3.0-alpha.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-alpha.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
+[![dsh.so risk: low](https://cdn.dsh.so/badge/dsh-ui-tweaks-junmaing.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge) [![dsh.so install · dsh 0.3.0-rc.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
 
 A switchable set of UI refinements for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): bold sidebar titles, session status tints and workspace status dots, area rules, compact workspace rows and a streamlined sidebar; full-width `@` file names, a model provider label, and browser-local model aliases in the composer; a precise cache hit rate, context occupancy thresholds, and a DeepSeek balance capsule below the composer (peak/valley marked with `¥` / `¥¥`: `¥` valley, `¥¥` peak). Display only — model calls and tool flow are untouched.
 
