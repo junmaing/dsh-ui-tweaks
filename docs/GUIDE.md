@@ -8,13 +8,42 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
 
 ## Sidebar UI tweaks
 
-| Switch | Default | Effect |
-|---|---|---|
-| Bold title | on | Sidebar title of a running Session at weight 600 |
-| Session status tints | on | Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded |
-| Area rules | on | 1px rules above and below the sidebar session area; the list's bottom fade is dropped |
-| Compact workspace rows | on | Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen. Multi-line 48px search results keep their shipped size |
-| Streamlined sidebar | off | The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies |
+<table>
+  <thead>
+    <tr>
+      <th width="20%">Switch</th>
+      <th width="10%">Default</th>
+      <th width="70%">Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="20%">Bold title</td>
+      <td width="10%">on</td>
+      <td width="70%">Sidebar title of a running Session at weight 600</td>
+    </tr>
+    <tr>
+      <td width="20%">Session status tints</td>
+      <td width="10%">on</td>
+      <td width="70%">Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded</td>
+    </tr>
+    <tr>
+      <td width="20%">Area rules</td>
+      <td width="10%">on</td>
+      <td width="70%">1px rules above and below the sidebar session area; the list's bottom fade is dropped</td>
+    </tr>
+    <tr>
+      <td width="20%">Compact workspace rows</td>
+      <td width="10%">on</td>
+      <td width="70%">Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen. Multi-line 48px search results keep their shipped size</td>
+    </tr>
+    <tr>
+      <td width="20%">Streamlined sidebar</td>
+      <td width="10%">off</td>
+      <td width="70%">The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Switch comparisons
 
@@ -42,10 +71,27 @@ Each image shows off on the left and on on the right (demo data).
 
 ## Composer UI tweaks
 
-| Switch | Default | Effect |
-|---|---|---|
-| Full-width file names | on | Drops the 40% width cap on file names in the `@` menu |
-| Show model provider | on | The selector is tinted by provider: the official DeepSeek API is blue, other providers are yellow; the trigger shows only the model name and reasoning depth, with the full provider in the hover title and dropdown groups |
+<table>
+  <thead>
+    <tr>
+      <th width="20%">Switch</th>
+      <th width="10%">Default</th>
+      <th width="70%">Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="20%">Full-width file names</td>
+      <td width="10%">on</td>
+      <td width="70%">Drops the 40% width cap on file names in the <code>@</code> menu</td>
+    </tr>
+    <tr>
+      <td width="20%">Show model provider</td>
+      <td width="10%">on</td>
+      <td width="70%">The selector is tinted by provider: the official DeepSeek API is blue, other providers are yellow; the trigger shows only the model name and reasoning depth, with the full provider in the hover title and dropdown groups</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Model aliases
 
@@ -58,11 +104,32 @@ In the plugin settings page's “Model aliases” card, pick a model from the ho
 
 ## Readout UI tweaks
 
-| Switch | Default | Effect |
-|---|---|---|
-| Precise cache hit rate | on | After the host's whole-percent cache hit rate, appends the precise cache hit rate to three decimals, such as `(97.432%)` |
-| Context occupancy thresholds | on | Recolours the context occupancy reading below the composer (ring and percentage): amber from 50%, red above 70% |
-| Balance capsule | on | A standing capsule below the composer with balance, pricing tier and next switch; click to refresh. ¥ is the valley rate, ¥¥ the peak rate |
+<table>
+  <thead>
+    <tr>
+      <th width="20%">Switch</th>
+      <th width="10%">Default</th>
+      <th width="70%">Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="20%">Precise cache hit rate</td>
+      <td width="10%">on</td>
+      <td width="70%">After the host's whole-percent cache hit rate, appends the precise cache hit rate to three decimals, such as <code>(97.432%)</code></td>
+    </tr>
+    <tr>
+      <td width="20%">Context occupancy thresholds</td>
+      <td width="10%">on</td>
+      <td width="70%">Recolours the context occupancy reading below the composer (ring and percentage): amber from 50%, red above 70%</td>
+    </tr>
+    <tr>
+      <td width="20%">Balance capsule</td>
+      <td width="10%">on</td>
+      <td width="70%">A standing capsule below the composer with balance, pricing tier and next switch; click to refresh. ¥ is the valley rate, ¥¥ the peak rate</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Balance capsule
 
