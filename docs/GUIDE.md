@@ -2,9 +2,9 @@
 
 [Back to README](../README.en.md)
 
-A switchable set of DSH UI refinements, ten in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+A switchable set of DSH UI refinements, twelve in total, arranged in four groups: sidebar, composer, readouts, and sound alerts. UI and alerts only — prompts, tool calls, and model output are untouched.
 
-The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar is off by default and the rest default to on.
+The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar, Completion sound, and Waiting-for-input sound are off by default and the rest default to on.
 
 ## Sidebar UI tweaks
 
@@ -155,6 +155,37 @@ Only the colour of the context occupancy reading below the composer (ring and pe
 
 The thresholds follow where compaction actually fires on this route: DSH's `compaction-basic` uses `thresholdRatio 0.8` with a 65,536-token headroom, and the routed model's 1,000,000-token window reserves 65,536 output tokens — so **compaction triggers at about 80%** and leaves roughly 15% behind. Hence amber from 50% (30 points of room) and red from 70% (10 points, at which point most of the context is about to be summarised away). Smaller-window models move the trigger earlier; see the note in `ContextTint` inside `client.js`.
 
+## Sound alerts
+
+<table>
+  <thead>
+    <tr>
+      <th width="20%">Switch</th>
+      <th width="10%">Default</th>
+      <th width="70%">Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="20%">Completion sound</td>
+      <td width="10%">off</td>
+      <td width="70%">Plays an in-page chime when a Session finishes a turn and shows an unread reminder; silent while you are viewing that Session in the focused window</td>
+    </tr>
+    <tr>
+      <td width="20%">Waiting-for-input sound</td>
+      <td width="10%">off</td>
+      <td width="70%">Plays an in-page chime when a Session waits for you to answer a question or approve an authorization</td>
+    </tr>
+  </tbody>
+</table>
+
+The chimes are synthesized in the page with Web Audio. No audio files, whale widget, or system-notification permission are needed, and the Web client, Windows desktop app, and macOS desktop app (all Chromium) behave the same.
+
+- **Completion sound**: the host only flags a finished Session as unread when it is not being viewed in the focused window; that reminder is the trigger, so it stays silent while you watch the Session.
+- **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
+- **Only while the page is open**: a closed browser cannot sound; a muted tab, muted system output, or very low volume also silences it.
+- **Unlock audio first**: browsers require one user interaction before audio may play. After enabling a switch, click **Preview sound** in the Sound alerts card (Settings) once to unlock it.
+
 ## Install
 
 Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.4** (compatible since 0.3.0-rc.1; rc.2 fixed the sidebar status colour) and the Windows desktop app are verified; macOS is untested.
@@ -184,13 +215,13 @@ After installation, open **Settings → Plugins → UI Tweaks** and choose the s
 
 ```
 index.js           Host half: the single /dsh-ui-tweaks/balance route (read-only, API-key wallet with account fallback)
-client.js          Web half: stylesheet + three dock entries (balance capsule, context colours, precise hit rate) + the three-group switch page
+client.js          Web half: stylesheet + three dock entries (balance capsule, context colours, precise hit rate) + the four-group switch page + in-page sound alerts
 cordis.patch.yml   Bundle mount declaration
 locale/            Plugin page titles, descriptions and the detail-document declaration
 docs/              Screenshots, the plugin-page detail documents (DETAIL) and this guide (GUIDE)
 ```
 
-No third-party dependencies: the host half uses Node's built-in `fetch`, and the Web half only uses the React and slot APIs the page already provides.
+No third-party dependencies: the host half uses Node's built-in `fetch`, and the Web half only uses the React and slot APIs the page already provides plus the browser's Web Audio.
 
 ## Known limitations
 

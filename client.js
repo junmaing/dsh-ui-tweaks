@@ -18,6 +18,8 @@ window.__ModuleLoader__.load({
       preciseCacheHit: true,
       balancePill: true,
       contextTint: true,
+      doneSound: false,
+      attentionSound: false,
     };
 
     const zh = {
@@ -35,6 +37,13 @@ window.__ModuleLoader__.load({
       'settings.compactRows.description': '工作区与会话行高从 32px 收到 22px，文字大小不变；一屏约多显示四成行。',
       'settings.slimSidebar.title': '精简侧栏布局',
       'settings.slimSidebar.description': '头像放到 Logo 位置（悬停显示昵称），大肥鱼 Logo 移进「新会话」按钮，新会话并入顶行；全局面板改成横向图标（悬停显示名称），顶栏与图标行的垂直间距收紧到与下方会话行距一致；侧栏底部只隐藏额外按钮与账号行，保留连接状态提示，提示消失后空间自动收回；底部渐隐去掉。',
+      'settings.group.sound': '提示音',
+      'settings.doneSound.title': '完成提示音',
+      'settings.doneSound.description': '会话完成一轮回复并出现未读提醒时，在页面内播放提示音；正在前台查看该会话时不响。',
+      'settings.attentionSound.title': '等待交互提示音',
+      'settings.attentionSound.description': '会话需要你回答提问或批准授权时，在页面内播放提示音。',
+      'settings.soundHint': '首次使用先点试听，解锁浏览器音频播放；仅在页面打开时有效。',
+      'settings.soundTest': '试听提示音',
       'settings.menuName.title': '文件名占满行宽',
       'settings.menuName.description': '取消 @ 菜单里文件名 40% 的宽度上限。',
       'settings.providerModel.title': '显示模型供应商',
@@ -95,6 +104,13 @@ window.__ModuleLoader__.load({
       'settings.compactRows.description': 'Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen.',
       'settings.slimSidebar.title': 'Streamlined sidebar',
       'settings.slimSidebar.description': 'The account avatar takes the logo slot (hover shows the nickname), the fish mark moves inside New Session, which joins the top row; global panels become one icon row with hover labels, with the vertical gap between the top row and icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the connection-status notice below the list rule, and releases that space when the notice disappears; the bottom fade is removed.',
+      'settings.group.sound': 'Sound alerts',
+      'settings.doneSound.title': 'Completion sound',
+      'settings.doneSound.description': 'Play an in-page chime when a Session finishes a turn and shows an unread reminder; it stays silent while you are viewing that Session in the focused window.',
+      'settings.attentionSound.title': 'Waiting-for-input sound',
+      'settings.attentionSound.description': 'Play an in-page chime when a Session needs you to answer a question or approve an authorization.',
+      'settings.soundHint': 'Click Preview once to unlock browser audio; alerts play only while the page is open.',
+      'settings.soundTest': 'Preview sound',
       'settings.menuName.title': 'Full-width file names',
       'settings.menuName.description': 'Drop the 40% width cap on file names in the @ menu.',
       'settings.providerModel.title': 'Show model provider',
@@ -184,6 +200,66 @@ window.__ModuleLoader__.load({
 
     function useOptions() {
       return React.useSyncExternalStore(subscribe, getOptions);
+    }
+
+    /* ---- Session alert sounds (page-local, Web Audio) ----
+       Keep the whole feature inside the page: Web Audio needs no secure
+       context and no notification permission, so it works the same on the Web
+       client and in the Electron desktop apps. The context is created lazily
+       and only from a user gesture (or a later alert after that gesture), which
+       is what the browsers' autoplay policies require. */
+    let soundContext = null;
+
+    function getSoundContext() {
+      try {
+        if (soundContext === null) {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          if (typeof Audio !== 'function') return null;
+          soundContext = new Audio();
+        }
+        if (soundContext.state === 'suspended') {
+          const resumed = soundContext.resume();
+          if (resumed !== undefined && typeof resumed.catch === 'function') {
+            resumed.catch(() => {});
+          }
+        }
+        return soundContext;
+      } catch {
+        return null;
+      }
+    }
+
+    function unlockSound() {
+      getSoundContext();
+    }
+
+    /** A short two-note chime synthesized in the page (no audio assets). */
+    function playChime() {
+      const context = getSoundContext();
+      if (context === null) return;
+      const start = context.currentTime;
+      const notes = [
+        { at: 0, frequency: 659.25, length: 0.16 },
+        { at: 0.18, frequency: 987.77, length: 0.26 },
+      ];
+      for (const note of notes) {
+        try {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          const begin = start + note.at;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(note.frequency, begin);
+          gain.gain.setValueAtTime(0.0001, begin);
+          gain.gain.exponentialRampToValueAtTime(0.2, begin + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, begin + note.length);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(begin);
+          oscillator.stop(begin + note.length + 0.03);
+        } catch {
+          /* Web Audio unavailable or blocked: stay silent */
+        }
+      }
     }
 
     /* ---- Per-model display aliases (browser-local, like the switches) ---- */
@@ -1037,6 +1113,25 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   padding: 6px;
 }
 
+.dui-sound-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 6px;
+  padding: 10px 4px 10px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dui-sound-test > span {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
 .dui-opt {
   box-sizing: border-box;
   display: block;
@@ -1442,6 +1537,92 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       return null;
     }
 
+    /**
+     * Page-local sound alerts for finished turns and pending interactions.
+     *
+     * Uses the shared Session status table, the same table the sidebar paints
+     * its reminder dots from. The status table already suppresses a completed
+     * turn while its Session is visible and focused, and it lets us skip
+     * subagent, side, blank, and archived Sessions. The first snapshot after
+     * both lists settle is only a baseline, with a short grace period so the
+     * reading-record stream cannot replay old unread or pending work as new
+     * alerts. Alerts are played only while their switch is on and the page is
+     * alive; sounds need no secure context, notification permission, or asset.
+     *
+     * @param {object} props - shell.overlay standard hooks.
+     * @returns {null} no markup.
+     */
+    function SessionSoundProbe(props) {
+      const options = useOptions();
+      const statuses = props.useSessionStatus((snapshot) => snapshot);
+      const sessions = props.useSessions((snapshot) => snapshot);
+      const workspaces = props.useWorkspaces((snapshot) => snapshot);
+      const previous = React.useRef(null);
+      const graceUntil = React.useRef(0);
+
+      React.useEffect(() => {
+        if (!options.doneSound && !options.attentionSound) return undefined;
+        const unlock = () => unlockSound();
+        window.addEventListener('pointerdown', unlock, true);
+        window.addEventListener('keydown', unlock, true);
+        return () => {
+          window.removeEventListener('pointerdown', unlock, true);
+          window.removeEventListener('keydown', unlock, true);
+        };
+      }, [options.doneSound, options.attentionSound]);
+
+      React.useEffect(() => {
+        if (sessions.phase !== 'ready' || workspaces.phase !== 'ready') return;
+        const archived = new Set(workspaces.archivedSessionIds ?? []);
+        const eligible = new Set();
+        for (const session of Object.values(sessions.byId ?? {})) {
+          if (session === null || typeof session !== 'object') continue;
+          if (session.blank === true) continue;
+          if (session.origin === 'subagent' || session.origin === 'side') continue;
+          const id = typeof session.id === 'string' ? session.id : session.sessionId;
+          if (typeof id !== 'string' || archived.has(id)) continue;
+          eligible.add(id);
+        }
+
+        const next = new Map();
+        for (const [id, status] of statuses) {
+          if (status === undefined || status === null) continue;
+          const interaction = status.pendingInteraction;
+          let pending = null;
+          if (interaction !== undefined && interaction !== null) {
+            pending = typeof interaction.kind === 'string' ? interaction.kind : 'pending';
+          }
+          next.set(id, { pending, unread: status.completionUnread === true });
+        }
+
+        const before = previous.current;
+        previous.current = next;
+        if (before === null) {
+          graceUntil.current = Date.now() + 2500;
+          return;
+        }
+        if (Date.now() < graceUntil.current) return;
+
+        let attention = false;
+        let completed = false;
+        for (const [id, now] of next) {
+          if (!eligible.has(id)) continue;
+          const old = before.get(id);
+          if (now.pending !== null && now.pending !== (old === undefined ? null : old.pending)) {
+            attention = true;
+          }
+          if (now.unread && now.pending === null && (old === undefined || !old.unread)) {
+            completed = true;
+          }
+        }
+        const wantsAttention = attention && options.attentionSound;
+        const wantsCompletion = completed && options.doneSound;
+        if (wantsAttention || wantsCompletion) playChime();
+      }, [statuses, sessions, workspaces, options.doneSound, options.attentionSound]);
+
+      return null;
+    }
+
     /** Style-only overlay entry: the sheet's lifetime follows the slot registration. */
     function UiTweaksStyles(props) {
       const current = useOptions();
@@ -1454,9 +1635,19 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           useSessionStatus: props.useSessionStatus,
         })
         : null;
+      const soundProbe = typeof props.useSessionStatus === 'function'
+        && typeof props.useSessions === 'function'
+        && typeof props.useWorkspaces === 'function'
+        ? h(SessionSoundProbe, {
+          useSessionStatus: props.useSessionStatus,
+          useSessions: props.useSessions,
+          useWorkspaces: props.useWorkspaces,
+        })
+        : null;
       return h(React.Fragment, null,
         h('style', { 'data-dsh-ui-tweaks': '' }, buildCss(current)),
-        probe);
+        probe,
+        soundProbe);
     }
 
     /**
@@ -1929,6 +2120,19 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       ]);
     }
 
+    /** Preview line under the sound switches; the click also unlocks audio. */
+    function SoundTestRow({ t }) {
+      return h('div', { className: 'dui-sound-test' }, [
+        h('span', { key: 'hint' }, t('settings.soundHint')),
+        h('button', {
+          type: 'button',
+          className: 'dui-alias-btn',
+          key: 'preview',
+          onClick: () => playChime(),
+        }, t('settings.soundTest')),
+      ]);
+    }
+
     /* The dictionary keys behind each option, in the order the groups show. */
     const PREFERENCES = {
       bold: { title: 'settings.bold.title', description: 'settings.bold.description' },
@@ -1941,15 +2145,18 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       preciseCacheHit: { title: 'settings.preciseCacheHit.title', description: 'settings.preciseCacheHit.description' },
       contextTint: { title: 'settings.contextTint.title', description: 'settings.contextTint.description' },
       balancePill: { title: 'settings.balancePill.title', description: 'settings.balancePill.description' },
+      doneSound: { title: 'settings.doneSound.title', description: 'settings.doneSound.description' },
+      attentionSound: { title: 'settings.attentionSound.title', description: 'settings.attentionSound.description' },
     };
 
-    /* Three groups, each a card. Every option stays visible: the page got long
+    /* Four groups, each a card. Every option stays visible: the page got long
        because the README used to render above it, not because a group hides
        something. */
     const GROUPS = [
       { id: 'sidebar', title: 'settings.group.sidebar', items: ['bold', 'tint', 'listFrame', 'compactRows', 'slimSidebar'] },
       { id: 'composer', title: 'settings.group.composer', items: ['menuNameWide', 'providerModel'] },
       { id: 'data', title: 'settings.group.data', items: ['preciseCacheHit', 'contextTint', 'balancePill'] },
+      { id: 'sound', title: 'settings.group.sound', items: ['doneSound', 'attentionSound'] },
     ];
 
     /**
@@ -1962,7 +2169,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
      * @param {object} props.current - current option values.
      * @returns {object} the card.
      */
-    function PreferenceGroup({ group, t, current }) {
+    function PreferenceGroup({ group, t, current, footer }) {
       const titleId = `dui-group-${group.id}`;
       const enabled = group.items.filter((key) => current[key]).length;
       return h('section', { className: 'dui-card', 'aria-labelledby': titleId }, [
@@ -1982,6 +2189,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
             onChange: (value) => setOption(key, value),
           });
         })),
+        footer || null,
       ]);
     }
 
@@ -2155,7 +2363,13 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       const t = props.translate ?? props.t ?? ((key) => key);
       const current = useOptions();
       return h('div', { className: 'dui-groups' }, [
-        ...GROUPS.map((group) => h(PreferenceGroup, { key: group.id, group, t, current })),
+        ...GROUPS.map((group) => h(PreferenceGroup, {
+          key: group.id,
+          group,
+          t,
+          current,
+          footer: group.id === 'sound' ? h(SoundTestRow, { key: 'sound-test', t }) : null,
+        })),
         h(ModelAliasCard, { key: 'aliases', t, loadCatalog: props.loadCatalog }),
       ]);
     }
