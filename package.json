@@ -8,7 +8,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Ten switchable DeepSeek Harness UI refinements in three groups — sidebar (bold titles, session status tints and workspace status dots, area rules, compact workspace rows, streamlined sidebar), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
+  "description": "Eleven switchable DeepSeek Harness UI refinements in three groups — sidebar (bold titles, session status tints and workspace status dots, area rules, compact workspace rows, streamlined sidebar, pinned workspaces), composer (full-width @ names, model provider label), and readouts (precise cache hit rate, context occupancy thresholds, DeepSeek balance capsule). Display only: model calls and tool flow are untouched.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
