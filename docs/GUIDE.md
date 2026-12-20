@@ -2,9 +2,9 @@
 
 [Back to README](../README.en.md)
 
-A switchable set of DSH UI refinements, ten in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+A switchable set of DSH UI refinements, thirteen in total, arranged in four groups: sidebar, composer, readouts, and sound alerts. UI and alerts only — prompts, tool calls, and model output are untouched.
 
-The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar is off by default and the rest default to on.
+The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar, Completion sound, and Waiting-for-input sound are off by default and the rest default to on.
 
 ## Sidebar UI tweaks
 
@@ -42,32 +42,26 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
       <td width="10%">off</td>
       <td width="70%">The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies</td>
     </tr>
+    <tr>
+      <td width="20%">Pinned workspaces</td>
+      <td width="10%">on</td>
+      <td width="70%">Pin or unpin a Workspace from its menu (<code>…</code> or right-click); pinned Workspaces move to the top, each group keeps its base order, and a pinned row shows a pin icon after its title; the pin set is stored only in the current browser</td>
+    </tr>
   </tbody>
 </table>
 
 ### Switch comparisons
 
-Each image shows off on the left and on on the right (demo data).
+In the combined image, each switch shows off on the left and on on the right (demo data).
 
-**Bold title**
+![Sidebar switch comparisons: off / on](sidebar-toggles.png)
 
-![Bold title: off / on](sidebar-bold.png)
+### Pinned workspaces
 
-**Session status tints** (including Workspace status dots)
-
-![Session status tints: off / on](sidebar-tint.png)
-
-**Area rules**
-
-![Area rules: off / on](sidebar-rules.png)
-
-**Compact workspace rows**
-
-![Compact workspace rows: off / on](sidebar-compact.png)
-
-**Streamlined sidebar**
-
-![Streamlined sidebar: off / on](sidebar-slim.png)
+- Choose **Pin workspace** / **Unpin workspace** from a Workspace row's `…` menu or its right-click menu.
+- Display order: pinned Workspaces first, then the rest; both groups keep the host's base Workspace order.
+- Pin and unpin only move a Workspace between the two groups without rewriting that base order. Dragging reorders within the same group only; cross-group drops are ignored (use the menu to switch groups).
+- Pinned rows show the same pin icon as a pinned Session, after the title. The pin set is stored in this browser's `localStorage` and is not synced to the account.
 
 ## Composer UI tweaks
 
@@ -155,6 +149,38 @@ Only the colour of the context occupancy reading below the composer (ring and pe
 
 The thresholds follow where compaction actually fires on this route: DSH's `compaction-basic` uses `thresholdRatio 0.8` with a 65,536-token headroom, and the routed model's 1,000,000-token window reserves 65,536 output tokens — so **compaction triggers at about 80%** and leaves roughly 15% behind. Hence amber from 50% (30 points of room) and red from 70% (10 points, at which point most of the context is about to be summarised away). Smaller-window models move the trigger earlier; see the note in `ContextTint` inside `client.js`.
 
+## Sound alerts
+
+<table>
+  <thead>
+    <tr>
+      <th width="20%">Switch</th>
+      <th width="10%">Default</th>
+      <th width="70%">Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="20%">Completion sound</td>
+      <td width="10%">off</td>
+      <td width="70%">Plays an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn, whether or not it is being viewed or already read</td>
+    </tr>
+    <tr>
+      <td width="20%">Waiting-for-input sound</td>
+      <td width="10%">off</td>
+      <td width="70%">Plays an ascending D-minor arpeggio (re–fa–la) when a Session waits for you to answer a question or approve an authorization</td>
+    </tr>
+  </tbody>
+</table>
+
+The chimes are synthesized in the page with Web Audio. No audio files, whale widget, or system-notification permission are needed, and the Web client, Windows desktop app, and macOS desktop app (all Chromium) behave the same.
+
+- **Completion sound**: follows the Session's running state and plays when a running turn stops; it no longer relies on the unread reminder, so it also sounds while you watch the Session.
+- **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
+- **Tone and tempo**: completion is a C-major arpeggio do–mi–so–do (C5–E5–G5–C6, about 0.21 s between notes, the last one held); waiting is a D-minor arpeggio re–fa–la (D5–F5–A5, about 0.22 s between notes, ending on the open fifth). The two sets share no note, so they are easy to tell apart; both use a soft glockenspiel/marimba colour (sine fundamental plus a quieter octave partial) and last roughly 1.2–1.4 s.
+- **Only while the page is open**: a closed browser cannot sound; a muted tab, muted system output, or very low volume also silences it.
+- **Unlock audio first**: browsers require one user interaction before audio may play. After enabling a switch, click **Preview completion** or **Preview waiting** in the Sound alerts card (Settings) once to unlock it.
+
 ## Install
 
 Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.4** (compatible since 0.3.0-rc.1; rc.2 fixed the sidebar status colour) and the Windows desktop app are verified; macOS is untested.
@@ -184,13 +210,13 @@ After installation, open **Settings → Plugins → UI Tweaks** and choose the s
 
 ```
 index.js           Host half: the single /dsh-ui-tweaks/balance route (read-only, API-key wallet with account fallback)
-client.js          Web half: stylesheet + three dock entries (balance capsule, context colours, precise hit rate) + the three-group switch page
+client.js          Web half: stylesheet + three dock entries (balance capsule, context colours, precise hit rate) + the four-group switch page + in-page sound alerts
 cordis.patch.yml   Bundle mount declaration
 locale/            Plugin page titles, descriptions and the detail-document declaration
 docs/              Screenshots, the plugin-page detail documents (DETAIL) and this guide (GUIDE)
 ```
 
-No third-party dependencies: the host half uses Node's built-in `fetch`, and the Web half only uses the React and slot APIs the page already provides.
+No third-party dependencies: the host half uses Node's built-in `fetch`, and the Web half only uses the React and slot APIs the page already provides plus the browser's Web Audio.
 
 ## Known limitations
 
