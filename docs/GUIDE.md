@@ -52,27 +52,9 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
 
 ### Switch comparisons
 
-Each image shows off on the left and on on the right (demo data).
+In the combined image, each switch shows off on the left and on on the right (demo data).
 
-**Bold title**
-
-![Bold title: off / on](sidebar-bold.png)
-
-**Session status tints** (including Workspace status dots)
-
-![Session status tints: off / on](sidebar-tint.png)
-
-**Area rules**
-
-![Area rules: off / on](sidebar-rules.png)
-
-**Compact workspace rows**
-
-![Compact workspace rows: off / on](sidebar-compact.png)
-
-**Streamlined sidebar**
-
-![Streamlined sidebar: off / on](sidebar-slim.png)
+![Sidebar switch comparisons: off / on](sidebar-toggles.png)
 
 ### Pinned workspaces
 
