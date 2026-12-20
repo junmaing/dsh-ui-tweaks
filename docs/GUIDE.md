@@ -2,7 +2,7 @@
 
 [Back to README](../README.en.md)
 
-A switchable set of DSH UI refinements, ten in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
+A switchable set of DSH UI refinements, eleven in total, arranged in three groups: sidebar, composer, and readouts. Display only — prompts, tool calls, and model output are untouched.
 
 The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar is off by default and the rest default to on.
 
@@ -42,6 +42,11 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
       <td width="10%">off</td>
       <td width="70%">The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies</td>
     </tr>
+    <tr>
+      <td width="20%">Pinned workspaces</td>
+      <td width="10%">on</td>
+      <td width="70%">Pin or unpin a Workspace from its menu (<code>…</code> or right-click); pinned Workspaces move to the top, each group keeps its base order, and a pinned row shows a pin icon after its title; the pin set is stored only in the current browser</td>
+    </tr>
   </tbody>
 </table>
 
@@ -68,6 +73,13 @@ Each image shows off on the left and on on the right (demo data).
 **Streamlined sidebar**
 
 ![Streamlined sidebar: off / on](sidebar-slim.png)
+
+### Pinned workspaces
+
+- Choose **Pin workspace** / **Unpin workspace** from a Workspace row's `…` menu or its right-click menu.
+- Display order: pinned Workspaces first, then the rest; both groups keep the host's base Workspace order.
+- Pin and unpin only move a Workspace between the two groups without rewriting that base order. Dragging reorders within the same group only; cross-group drops are ignored (use the menu to switch groups).
+- Pinned rows show the same pin icon as a pinned Session, after the title. The pin set is stored in this browser's `localStorage` and is not synced to the account.
 
 ## Composer UI tweaks
 

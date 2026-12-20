@@ -2,7 +2,7 @@
 
 [![dsh.so risk: low](https://cdn.dsh.so/badge/dsh-ui-tweaks-junmaing.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge) [![dsh.so install · dsh 0.3.0-rc.1](https://cdn.dsh.so/badge/install/dsh-ui-tweaks-junmaing@0.3.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-ui-tweaks-junmaing/?ref=badge-install)
 
-给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）界面的一组可单独开关的界面微调：左侧栏的标题加粗、会话状态底纹（含工作区状态点）、上下框线、紧凑工作区行距与精简侧栏布局；输入区的 @ 文件名宽度、模型供应商标签与浏览器本地的模型别名；输入框下方的精确缓存命中率、上下文占用分级与 DeepSeek 余额胶囊（峰谷用 `¥` / `¥¥` 标记：`¥` 谷时，`¥¥` 峰时）。只改显示，不动模型交互。
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）界面的一组可单独开关的界面微调：左侧栏的标题加粗、会话状态底纹（含工作区状态点）、上下框线、紧凑工作区行距、精简侧栏布局与工作区置顶；输入区的 @ 文件名宽度、模型供应商标签与浏览器本地的模型别名；输入框下方的精确缓存命中率、上下文占用分级与 DeepSeek 余额胶囊（峰谷用 `¥` / `¥¥` 标记：`¥` 谷时，`¥¥` 峰时）。只改显示，不动模型交互。
 
 全部开关在 **设置 → 插件 → 界面微调**；其中「精简侧栏布局」默认关闭，其余默认开启。
 
