@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
       'workspace.pin.unpin': '取消置顶',
       'settings.group.sound': '提示音',
       'settings.doneSound.title': '完成提示音',
-      'settings.doneSound.description': '会话完成一轮回复并出现未读提醒时，播放 C 大调上行分解和弦（do–mi–so–do）；正在前台查看该会话时不响。',
+      'settings.doneSound.description': '会话完成一轮回复时，播放 C 大调上行分解和弦（do–mi–so–do）；不区分是否正在查看或已读未读。',
       'settings.attentionSound.title': '等待交互提示音',
       'settings.attentionSound.description': '会话需要你回答提问或批准授权时，播放 D 小调上行分解和弦（re–fa–la）。',
       'settings.soundHint': '首次使用先点试听，解锁浏览器音频播放；仅在页面打开时有效。',
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
       'workspace.pin.unpin': 'Unpin workspace',
       'settings.group.sound': 'Sound alerts',
       'settings.doneSound.title': 'Completion sound',
-      'settings.doneSound.description': 'Play an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn and shows an unread reminder; it stays silent while you are viewing that Session in the focused window.',
+      'settings.doneSound.description': 'Play an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn, whether or not it is being viewed or read.',
       'settings.attentionSound.title': 'Waiting-for-input sound',
       'settings.attentionSound.description': 'Play an ascending D-minor arpeggio (re–fa–la) when a Session needs you to answer a question or approve an authorization.',
       'settings.soundHint': 'Click Preview once to unlock browser audio; alerts play only while the page is open.',
@@ -1884,13 +1884,15 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
      * Page-local sound alerts for finished turns and pending interactions.
      *
      * Uses the shared Session status table, the same table the sidebar paints
-     * its reminder dots from. The status table already suppresses a completed
-     * turn while its Session is visible and focused, and it lets us skip
-     * subagent, side, blank, and archived Sessions. The first snapshot after
-     * both lists settle is only a baseline, with a short grace period so the
-     * reading-record stream cannot replay old unread or pending work as new
-     * alerts. Alerts are played only while their switch is on and the page is
-     * alive; sounds need no secure context, notification permission, or asset.
+     * its reminder dots from. Completion follows the running state: a turn
+     * that was running and has stopped finishes the alert, whether or not the
+     * Session is being viewed or its unread reminder is suppressed. Pending
+     * interactions still take precedence, and subagent, side, blank, and
+     * archived Sessions are skipped. The first snapshot after both lists
+     * settle is only a baseline, with a short grace period so late hydration
+     * cannot replay old work as new alerts. Alerts play only while their switch
+     * is on and the page is alive; sounds need no secure context, notification
+     * permission, or asset.
      *
      * @param {object} props - shell.overlay standard hooks.
      * @returns {null} no markup.
@@ -1935,7 +1937,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           if (interaction !== undefined && interaction !== null) {
             pending = typeof interaction.kind === 'string' ? interaction.kind : 'pending';
           }
-          next.set(id, { pending, unread: status.completionUnread === true });
+          next.set(id, { pending, running: status.running === true });
         }
 
         const before = previous.current;
@@ -1954,7 +1956,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           if (now.pending !== null && now.pending !== (old === undefined ? null : old.pending)) {
             attention = true;
           }
-          if (now.unread && now.pending === null && (old === undefined || !old.unread)) {
+          if (old !== undefined && old.running === true && now.running === false && now.pending === null) {
             completed = true;
           }
         }
