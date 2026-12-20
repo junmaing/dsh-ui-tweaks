@@ -39,11 +39,12 @@ window.__ModuleLoader__.load({
       'settings.slimSidebar.description': '头像放到 Logo 位置（悬停显示昵称），大肥鱼 Logo 移进「新会话」按钮，新会话并入顶行；全局面板改成横向图标（悬停显示名称），顶栏与图标行的垂直间距收紧到与下方会话行距一致；侧栏底部只隐藏额外按钮与账号行，保留连接状态提示，提示消失后空间自动收回；底部渐隐去掉。',
       'settings.group.sound': '提示音',
       'settings.doneSound.title': '完成提示音',
-      'settings.doneSound.description': '会话完成一轮回复并出现未读提醒时，在页面内播放提示音；正在前台查看该会话时不响。',
+      'settings.doneSound.description': '会话完成一轮回复并出现未读提醒时，播放 C 大调上行分解和弦（do–mi–so–do）；正在前台查看该会话时不响。',
       'settings.attentionSound.title': '等待交互提示音',
-      'settings.attentionSound.description': '会话需要你回答提问或批准授权时，在页面内播放提示音。',
+      'settings.attentionSound.description': '会话需要你回答提问或批准授权时，播放 D 小调上行分解和弦（re–fa–la）。',
       'settings.soundHint': '首次使用先点试听，解锁浏览器音频播放；仅在页面打开时有效。',
-      'settings.soundTest': '试听提示音',
+      'settings.soundTestDone': '试听完成音',
+      'settings.soundTestAttention': '试听等待交互音',
       'settings.menuName.title': '文件名占满行宽',
       'settings.menuName.description': '取消 @ 菜单里文件名 40% 的宽度上限。',
       'settings.providerModel.title': '显示模型供应商',
@@ -106,11 +107,12 @@ window.__ModuleLoader__.load({
       'settings.slimSidebar.description': 'The account avatar takes the logo slot (hover shows the nickname), the fish mark moves inside New Session, which joins the top row; global panels become one icon row with hover labels, with the vertical gap between the top row and icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the connection-status notice below the list rule, and releases that space when the notice disappears; the bottom fade is removed.',
       'settings.group.sound': 'Sound alerts',
       'settings.doneSound.title': 'Completion sound',
-      'settings.doneSound.description': 'Play an in-page chime when a Session finishes a turn and shows an unread reminder; it stays silent while you are viewing that Session in the focused window.',
+      'settings.doneSound.description': 'Play an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn and shows an unread reminder; it stays silent while you are viewing that Session in the focused window.',
       'settings.attentionSound.title': 'Waiting-for-input sound',
-      'settings.attentionSound.description': 'Play an in-page chime when a Session needs you to answer a question or approve an authorization.',
+      'settings.attentionSound.description': 'Play an ascending D-minor arpeggio (re–fa–la) when a Session needs you to answer a question or approve an authorization.',
       'settings.soundHint': 'Click Preview once to unlock browser audio; alerts play only while the page is open.',
-      'settings.soundTest': 'Preview sound',
+      'settings.soundTestDone': 'Preview completion',
+      'settings.soundTestAttention': 'Preview waiting',
       'settings.menuName.title': 'Full-width file names',
       'settings.menuName.description': 'Drop the 40% width cap on file names in the @ menu.',
       'settings.providerModel.title': 'Show model provider',
@@ -233,32 +235,58 @@ window.__ModuleLoader__.load({
       getSoundContext();
     }
 
-    /** A short two-note chime synthesized in the page (no audio assets). */
-    function playChime() {
+    /* Two arpeggios in different keys, so the ear can tell "finished" from
+       "needs me" before thinking about it. Completion is an ascending C-major
+       arpeggio (do–mi–so–do) that settles on the octave; waiting is an
+       ascending D-minor arpeggio (re–fa–la) whose open fifth feels like a
+       question. Their pitch classes (C/E/G vs D/F/A) do not overlap. Notes are
+       spaced ~0.26–0.28s, slower than a quick two-note "ding", and the final
+       note rings longer. */
+    const CHIME_PATTERNS = {
+      done: [
+        { frequency: 523.25, at: 0, length: 0.55 },
+        { frequency: 659.25, at: 0.26, length: 0.55 },
+        { frequency: 783.99, at: 0.52, length: 0.55 },
+        { frequency: 1046.5, at: 0.78, length: 0.9 },
+      ],
+      attention: [
+        { frequency: 587.33, at: 0, length: 0.6 },
+        { frequency: 698.46, at: 0.28, length: 0.6 },
+        { frequency: 880, at: 0.56, length: 0.95 },
+      ],
+    };
+
+    function scheduleTone(context, frequency, begin, length, level) {
+      try {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, begin);
+        gain.gain.setValueAtTime(0.0001, begin);
+        gain.gain.exponentialRampToValueAtTime(level, begin + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, begin + length);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(begin);
+        oscillator.stop(begin + length + 0.03);
+      } catch {
+        /* Web Audio unavailable or blocked: stay silent */
+      }
+    }
+
+    /** Play one of the two synthesized arpeggios (no audio assets). */
+    function playChime(kind) {
+      const pattern = CHIME_PATTERNS[kind];
+      if (pattern === undefined) return;
       const context = getSoundContext();
       if (context === null) return;
       const start = context.currentTime;
-      const notes = [
-        { at: 0, frequency: 659.25, length: 0.16 },
-        { at: 0.18, frequency: 987.77, length: 0.26 },
-      ];
-      for (const note of notes) {
-        try {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          const begin = start + note.at;
-          oscillator.type = 'sine';
-          oscillator.frequency.setValueAtTime(note.frequency, begin);
-          gain.gain.setValueAtTime(0.0001, begin);
-          gain.gain.exponentialRampToValueAtTime(0.2, begin + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, begin + note.length);
-          oscillator.connect(gain);
-          gain.connect(context.destination);
-          oscillator.start(begin);
-          oscillator.stop(begin + note.length + 0.03);
-        } catch {
-          /* Web Audio unavailable or blocked: stay silent */
-        }
+      for (const note of pattern) {
+        const begin = start + note.at;
+        /* Fundamental plus a quieter octave partial with a shorter decay: a
+           soft bell/glockenspiel colour without harsh upper harmonics. */
+        scheduleTone(context, note.frequency, begin, note.length, 0.17);
+        scheduleTone(context, note.frequency * 2, begin, note.length * 0.55, 0.045);
       }
     }
 
@@ -1132,6 +1160,13 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
   min-width: 0;
 }
 
+.dui-sound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .dui-opt {
   box-sizing: border-box;
   display: block;
@@ -1617,7 +1652,8 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
         }
         const wantsAttention = attention && options.attentionSound;
         const wantsCompletion = completed && options.doneSound;
-        if (wantsAttention || wantsCompletion) playChime();
+        if (wantsAttention) playChime('attention');
+        else if (wantsCompletion) playChime('done');
       }, [statuses, sessions, workspaces, options.doneSound, options.attentionSound]);
 
       return null;
@@ -2124,12 +2160,20 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     function SoundTestRow({ t }) {
       return h('div', { className: 'dui-sound-test' }, [
         h('span', { key: 'hint' }, t('settings.soundHint')),
-        h('button', {
-          type: 'button',
-          className: 'dui-alias-btn',
-          key: 'preview',
-          onClick: () => playChime(),
-        }, t('settings.soundTest')),
+        h('div', { className: 'dui-sound-actions', key: 'actions' }, [
+          h('button', {
+            type: 'button',
+            className: 'dui-alias-btn',
+            key: 'done',
+            onClick: () => playChime('done'),
+          }, t('settings.soundTestDone')),
+          h('button', {
+            type: 'button',
+            className: 'dui-alias-btn',
+            key: 'attention',
+            onClick: () => playChime('attention'),
+          }, t('settings.soundTestAttention')),
+        ]),
       ]);
     }
 

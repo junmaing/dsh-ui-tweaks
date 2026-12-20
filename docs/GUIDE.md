@@ -169,12 +169,12 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
     <tr>
       <td width="20%">Completion sound</td>
       <td width="10%">off</td>
-      <td width="70%">Plays an in-page chime when a Session finishes a turn and shows an unread reminder; silent while you are viewing that Session in the focused window</td>
+      <td width="70%">Plays an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn and shows an unread reminder; silent while you are viewing that Session in the focused window</td>
     </tr>
     <tr>
       <td width="20%">Waiting-for-input sound</td>
       <td width="10%">off</td>
-      <td width="70%">Plays an in-page chime when a Session waits for you to answer a question or approve an authorization</td>
+      <td width="70%">Plays an ascending D-minor arpeggio (re–fa–la) when a Session waits for you to answer a question or approve an authorization</td>
     </tr>
   </tbody>
 </table>
@@ -183,8 +183,9 @@ The chimes are synthesized in the page with Web Audio. No audio files, whale wid
 
 - **Completion sound**: the host only flags a finished Session as unread when it is not being viewed in the focused window; that reminder is the trigger, so it stays silent while you watch the Session.
 - **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
+- **Tone and tempo**: completion is a C-major arpeggio do–mi–so–do (C5–E5–G5–C6, about 0.26 s between notes, the last one held); waiting is a D-minor arpeggio re–fa–la (D5–F5–A5, about 0.28 s between notes, ending on the open fifth). The two sets share no note, so they are easy to tell apart; both use a soft glockenspiel/marimba colour (sine fundamental plus a quieter octave partial) and last roughly 1–1.5 s.
 - **Only while the page is open**: a closed browser cannot sound; a muted tab, muted system output, or very low volume also silences it.
-- **Unlock audio first**: browsers require one user interaction before audio may play. After enabling a switch, click **Preview sound** in the Sound alerts card (Settings) once to unlock it.
+- **Unlock audio first**: browsers require one user interaction before audio may play. After enabling a switch, click **Preview completion** or **Preview waiting** in the Sound alerts card (Settings) once to unlock it.
 
 ## Install
 
