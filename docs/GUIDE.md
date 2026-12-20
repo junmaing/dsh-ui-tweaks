@@ -183,7 +183,7 @@ The chimes are synthesized in the page with Web Audio. No audio files, whale wid
 
 - **Completion sound**: the host only flags a finished Session as unread when it is not being viewed in the focused window; that reminder is the trigger, so it stays silent while you watch the Session.
 - **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
-- **Tone and tempo**: completion is a C-major arpeggio do–mi–so–do (C5–E5–G5–C6, about 0.26 s between notes, the last one held); waiting is a D-minor arpeggio re–fa–la (D5–F5–A5, about 0.28 s between notes, ending on the open fifth). The two sets share no note, so they are easy to tell apart; both use a soft glockenspiel/marimba colour (sine fundamental plus a quieter octave partial) and last roughly 1–1.5 s.
+- **Tone and tempo**: completion is a C-major arpeggio do–mi–so–do (C5–E5–G5–C6, about 0.21 s between notes, the last one held); waiting is a D-minor arpeggio re–fa–la (D5–F5–A5, about 0.22 s between notes, ending on the open fifth). The two sets share no note, so they are easy to tell apart; both use a soft glockenspiel/marimba colour (sine fundamental plus a quieter octave partial) and last roughly 1.2–1.4 s.
 - **Only while the page is open**: a closed browser cannot sound; a muted tab, muted system output, or very low volume also silences it.
 - **Unlock audio first**: browsers require one user interaction before audio may play. After enabling a switch, click **Preview completion** or **Preview waiting** in the Sound alerts card (Settings) once to unlock it.
 

@@ -240,19 +240,19 @@ window.__ModuleLoader__.load({
        arpeggio (do–mi–so–do) that settles on the octave; waiting is an
        ascending D-minor arpeggio (re–fa–la) whose open fifth feels like a
        question. Their pitch classes (C/E/G vs D/F/A) do not overlap. Notes are
-       spaced ~0.26–0.28s, slower than a quick two-note "ding", and the final
-       note rings longer. */
+       spaced ~0.21–0.22s and the final note rings longer; the whole pattern is
+       about 20% quicker than the first arpeggio pass. */
     const CHIME_PATTERNS = {
       done: [
-        { frequency: 523.25, at: 0, length: 0.55 },
-        { frequency: 659.25, at: 0.26, length: 0.55 },
-        { frequency: 783.99, at: 0.52, length: 0.55 },
-        { frequency: 1046.5, at: 0.78, length: 0.9 },
+        { frequency: 523.25, at: 0, length: 0.45 },
+        { frequency: 659.25, at: 0.21, length: 0.45 },
+        { frequency: 783.99, at: 0.42, length: 0.45 },
+        { frequency: 1046.5, at: 0.63, length: 0.75 },
       ],
       attention: [
-        { frequency: 587.33, at: 0, length: 0.6 },
-        { frequency: 698.46, at: 0.28, length: 0.6 },
-        { frequency: 880, at: 0.56, length: 0.95 },
+        { frequency: 587.33, at: 0, length: 0.48 },
+        { frequency: 698.46, at: 0.22, length: 0.48 },
+        { frequency: 880, at: 0.44, length: 0.76 },
       ],
     };
 
