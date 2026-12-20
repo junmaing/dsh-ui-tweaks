@@ -10,7 +10,7 @@ window.__ModuleLoader__.load({
     const DEFAULTS = {
       bold: true,
       tint: true,
-      listFrame: true,
+      listFrame: false,
       compactRows: true,
       slimSidebar: false,
       workspacePin: true,
@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
       'settings.tint.title': '会话状态底纹',
       'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色；工作区行按这些状态显示提示点，顺序为黄、绿、蓝。',
       'settings.frame.title': '上下框线',
-      'settings.frame.description': '侧栏会话区上下各一条 1px 线，并去掉列表底部渐隐。',
+      'settings.frame.description': '侧栏会话区上下各一条 1px 线，并去掉侧栏列表底部渐隐。',
       'settings.compactRows.title': '紧凑工作区行距',
       'settings.compactRows.description': '工作区与会话行高从 32px 收到 22px，文字大小不变；一屏约多显示四成行。',
       'settings.slimSidebar.title': '精简侧栏布局',
@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
       'workspace.pin.unpin': '取消置顶',
       'settings.group.sound': '提示音',
       'settings.doneSound.title': '完成提示音',
-      'settings.doneSound.description': '会话完成一轮回复时，播放 C 大调上行分解和弦（do–mi–so–do）；不区分是否正在查看或已读未读。',
+      'settings.doneSound.description': '会话完成一轮回复时，播放 C 大调上行分解和弦（do–mi–so–do）；手动停止不播放，不区分是否正在查看或已读未读。',
       'settings.attentionSound.title': '等待交互提示音',
       'settings.attentionSound.description': '会话需要你回答提问或批准授权时，播放 D 小调上行分解和弦（re–fa–la）。',
       'settings.soundHint': '首次使用先点试听，解锁浏览器音频播放；仅在页面打开时有效。',
@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
       'settings.tint.title': 'Session status tints',
       'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow; Workspace rows show the same status dots in yellow, green, blue order.',
       'settings.frame.title': 'Area rules',
-      'settings.frame.description': '1px rules above and below the sidebar session area; drop the list bottom fade.',
+      'settings.frame.description': '1px rules above and below the sidebar session area; drop the sidebar list bottom fade.',
       'settings.compactRows.title': 'Compact workspace rows',
       'settings.compactRows.description': 'Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen.',
       'settings.slimSidebar.title': 'Streamlined sidebar',
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
       'workspace.pin.unpin': 'Unpin workspace',
       'settings.group.sound': 'Sound alerts',
       'settings.doneSound.title': 'Completion sound',
-      'settings.doneSound.description': 'Play an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn, whether or not it is being viewed or read.',
+      'settings.doneSound.description': 'Play an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn; a manual stop stays silent, whether or not it is being viewed or read.',
       'settings.attentionSound.title': 'Waiting-for-input sound',
       'settings.attentionSound.description': 'Play an ascending D-minor arpeggio (re–fa–la) when a Session needs you to answer a question or approve an authorization.',
       'settings.soundHint': 'Click Preview once to unlock browser audio; alerts play only while the page is open.',
@@ -454,9 +454,6 @@ window.__ModuleLoader__.load({
      */
     function buildCss(options) {
       const row = '[data-row-key^="session:"]';
-      /* The outermost sidebar tree: the Session list's own scrollport. The
-         nested search-results tree is excluded so only the scroller is framed. */
-      const treeList = '[role="tree"]:has([data-row-key^="session:"]):not([role="tree"] [role="tree"])';
       /* The browsing region: the box that holds the section label, the search
          field, the header actions, and the scrolling list as its child. Named
          by the CSS-module local name, so a rebuild that reshuffles class hashes
@@ -713,10 +710,12 @@ ${options.listFrame ? `
   /* The host fades the list's last 24px into the sidebar fill. With a closed
      frame that fade would soften the frame's own bottom edge, so the two travel
      together: frame on, fade off; frame off, the stock fade returns.
-     Reached as a later sibling of the tree rather than through a parent guard:
-     :has() may not nest inside :has(), and a nested one voids the whole rule. */
-  ${treeList} ~ span:last-child,
-  [class*="_scrollFade"] {
+     Scope it to the sidebar's own scrollport: other plugins reuse a CSS-module
+     scrollFade class (workflow-lite's step library did), and a bare
+     [class*="_scrollFade"] rule hid their whole list. The host renders the
+     sidebar fade as a span right after the scrollport div, so the sibling
+     selector reaches only that fade. */
+  [data-sidebar-scrollport] ~ span[class*="_scrollFade"] {
     display: none;
   }
 ` : ''}}
@@ -1881,18 +1880,61 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     /**
+     * Read the end reason of the latest finished turn in one Session.
+     *
+     * The status table only exposes running true/false, which cannot tell a
+     * natural completion from a user stop. The durable Session log carries
+     * `turn/end.data.reason`; a manual stop is stored as `{ kind: "aborted" }`.
+     * Read the tail of the log (one message-aligned page) and return that
+     * reason kind, or null when the Session has no readable finished turn or
+     * the read fails. Callers fall back to the previous running-state behavior
+     * when no reason is available.
+     *
+     * @param {object} remote - the Host remote service.
+     * @param {string} sessionId - Session to inspect.
+     * @returns {Promise<string | null>} the latest turn/end reason kind.
+     */
+    async function readLatestTurnEndKind(remote, sessionId) {
+      const read = remote && remote.session && remote.session.events;
+      if (typeof read !== 'function') return null;
+      try {
+        const response = await read.call(remote.session, {
+          address: { kind: 'session', sessionId },
+          maxMessages: 1,
+        });
+        const value = response && response.ok === false
+          ? null
+          : response && response.ok === true
+            ? response.value
+            : response;
+        const records = value && Array.isArray(value.records) ? value.records : [];
+        for (let index = records.length - 1; index >= 0; index -= 1) {
+          const event = records[index] && records[index].event;
+          if (!event || event.type !== 'turn/end') continue;
+          const reason = event.data && event.data.reason;
+          return reason && typeof reason.kind === 'string' ? reason.kind : null;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    /**
      * Page-local sound alerts for finished turns and pending interactions.
      *
      * Uses the shared Session status table, the same table the sidebar paints
      * its reminder dots from. Completion follows the running state: a turn
      * that was running and has stopped finishes the alert, whether or not the
-     * Session is being viewed or its unread reminder is suppressed. Pending
-     * interactions still take precedence, and subagent, side, blank, and
-     * archived Sessions are skipped. The first snapshot after both lists
-     * settle is only a baseline, with a short grace period so late hydration
-     * cannot replay old work as new alerts. Alerts play only while their switch
-     * is on and the page is alive; sounds need no secure context, notification
-     * permission, or asset.
+     * Session is being viewed or its unread reminder is suppressed. Before a
+     * completion chime plays, the durable turn-end reason is checked so a
+     * manual stop (an aborted turn) stays silent; an unavailable reason falls
+     * back to the running-state behavior. Pending interactions still take
+     * precedence, and subagent, side, blank, and archived Sessions are skipped.
+     * The first snapshot after both lists settle is only a baseline, with a
+     * short grace period so late hydration cannot replay old work as new
+     * alerts. Alerts play only while their switch is on and the page is alive;
+     * sounds need no secure context, notification permission, or asset.
      *
      * @param {object} props - shell.overlay standard hooks.
      * @returns {null} no markup.
@@ -1904,6 +1946,9 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       const workspaces = props.useWorkspaces((snapshot) => snapshot);
       const previous = React.useRef(null);
       const graceUntil = React.useRef(0);
+      const completionRun = React.useRef(0);
+      const latestOptions = React.useRef(options);
+      latestOptions.current = options;
 
       React.useEffect(() => {
         if (!options.doneSound && !options.attentionSound) return undefined;
@@ -1949,7 +1994,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
         if (Date.now() < graceUntil.current) return;
 
         let attention = false;
-        let completed = false;
+        const completions = [];
         for (const [id, now] of next) {
           if (!eligible.has(id)) continue;
           const old = before.get(id);
@@ -1957,14 +2002,36 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
             attention = true;
           }
           if (old !== undefined && old.running === true && now.running === false && now.pending === null) {
-            completed = true;
+            completions.push(id);
           }
         }
         const wantsAttention = attention && options.attentionSound;
-        const wantsCompletion = completed && options.doneSound;
-        if (wantsAttention) playChime('attention');
-        else if (wantsCompletion) playChime('done');
-      }, [statuses, sessions, workspaces, options.doneSound, options.attentionSound]);
+        const wantsCompletion = completions.length > 0 && options.doneSound;
+        if (wantsAttention) {
+          completionRun.current += 1;
+          playChime('attention');
+        } else if (wantsCompletion) {
+          const run = ++completionRun.current;
+          const readTurnEnd = props.readTurnEnd;
+          const decide = async () => {
+            for (const id of completions) {
+              let kind = null;
+              try {
+                kind = typeof readTurnEnd === 'function' ? await readTurnEnd(id) : null;
+              } catch {
+                kind = null;
+              }
+              if (kind !== 'aborted') return true;
+            }
+            return false;
+          };
+          decide().then((play) => {
+            if (!play || run !== completionRun.current) return;
+            if (!latestOptions.current.doneSound) return;
+            playChime('done');
+          });
+        }
+      }, [statuses, sessions, workspaces, options.doneSound, options.attentionSound, props.readTurnEnd]);
       return null;
     }
 
@@ -1988,6 +2055,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           useSessionStatus: props.useSessionStatus,
           useSessions: props.useSessions,
           useWorkspaces: props.useWorkspaces,
+          readTurnEnd: props.readTurnEnd,
         })
         : null;
       return h(React.Fragment, null,
@@ -2731,17 +2799,20 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.models'],
+      inject: ['slots', 'locale', 'remote', 'remote.models', 'remote.session'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-tweaks: dictionaries');
         const translate = ctx.locale.bind(NS);
+        const readTurnEnd = (sessionId) => readLatestTurnEndKind(ctx.remote, sessionId);
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
           id: 'ui-tweaks',
           order: 900,
           label: 'UI Tweaks',
-        }, UiTweaksStyles));
+        }, function UiTweaksOverlay(props) {
+          return UiTweaksStyles({ ...props, readTurnEnd });
+        }));
 
         ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
           name: 'plugins.bundle.config',

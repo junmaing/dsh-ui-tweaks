@@ -4,7 +4,7 @@
 
 A switchable set of DSH UI refinements, thirteen in total, arranged in four groups: sidebar, composer, readouts, and sound alerts. UI and alerts only — prompts, tool calls, and model output are untouched.
 
-The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar, Completion sound, and Waiting-for-input sound are off by default and the rest default to on.
+The switches live in **Settings → Plugins → UI Tweaks**; Area rules, Streamlined sidebar, Completion sound, and Waiting-for-input sound are off by default and the rest default to on.
 
 ## Sidebar UI tweaks
 
@@ -29,8 +29,8 @@ The switches live in **Settings → Plugins → UI Tweaks**; Streamlined sidebar
     </tr>
     <tr>
       <td width="20%">Area rules</td>
-      <td width="10%">on</td>
-      <td width="70%">1px rules above and below the sidebar session area; the list's bottom fade is dropped</td>
+      <td width="10%">off</td>
+      <td width="70%">1px rules above and below the sidebar session area; the sidebar list's bottom fade is dropped</td>
     </tr>
     <tr>
       <td width="20%">Compact workspace rows</td>
@@ -163,7 +163,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
     <tr>
       <td width="20%">Completion sound</td>
       <td width="10%">off</td>
-      <td width="70%">Plays an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn, whether or not it is being viewed or already read</td>
+      <td width="70%">Plays an ascending C-major arpeggio (do–mi–so–do) when a Session finishes a turn; a manual stop stays silent; whether or not it is being viewed or already read</td>
     </tr>
     <tr>
       <td width="20%">Waiting-for-input sound</td>
@@ -175,7 +175,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
 
 The chimes are synthesized in the page with Web Audio. No audio files, whale widget, or system-notification permission are needed, and the Web client, Windows desktop app, and macOS desktop app (all Chromium) behave the same.
 
-- **Completion sound**: follows the Session's running state and plays when a running turn stops; it no longer relies on the unread reminder, so it also sounds while you watch the Session.
+- **Completion sound**: follows the Session's running state and plays when a running turn ends, after checking that turn's `turn/end` reason; a manual stop (`aborted`) stays silent. It no longer relies on the unread reminder, so it still sounds for a normal completion while you watch the Session.
 - **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
 - **Tone and tempo**: completion is a C-major arpeggio do–mi–so–do (C5–E5–G5–C6, about 0.21 s between notes, the last one held); waiting is a D-minor arpeggio re–fa–la (D5–F5–A5, about 0.22 s between notes, ending on the open fifth). The two sets share no note, so they are easy to tell apart; both use a soft glockenspiel/marimba colour (sine fundamental plus a quieter octave partial) and last roughly 1.2–1.4 s.
 - **Only while the page is open**: a closed browser cannot sound; a muted tab, muted system output, or very low volume also silences it.

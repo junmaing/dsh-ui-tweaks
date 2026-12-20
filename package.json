@@ -1,6 +1,6 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "type": "module",
   "engines": {
     "dsh": ">=0.3.0-rc.1 <0.4.0-0"
