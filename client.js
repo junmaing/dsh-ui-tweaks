@@ -31,13 +31,13 @@ window.__ModuleLoader__.load({
       'settings.bold.title': '标题加粗',
       'settings.bold.description': '运行中的会话标题使用加粗字重。',
       'settings.tint.title': '会话状态底纹',
-      'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色；工作区行按这些状态显示提示点，顺序为黄、绿、蓝。',
+      'settings.tint.description': '运行中的会话显示蓝色，已完成的会话显示绿色，等待处理的会话显示黄色；工作区行按这些状态显示提示点，顺序为黄、绿、蓝。完成后出现的绿色提示会保留，即使你切换页面或让会话留在后台；点击该会话或开始新一轮后清除。',
       'settings.frame.title': '上下框线',
       'settings.frame.description': '侧栏会话区上下各一条 1px 线，并去掉侧栏列表底部渐隐。',
       'settings.compactRows.title': '紧凑工作区行距',
       'settings.compactRows.description': '工作区与会话行高从 32px 收到 22px，文字大小不变；一屏约多显示四成行。',
       'settings.slimSidebar.title': '精简侧栏布局',
-      'settings.slimSidebar.description': '头像放到 Logo 位置（悬停显示昵称），大肥鱼 Logo 移进「新会话」按钮，新会话并入顶行；全局面板改成横向图标（悬停显示名称），顶栏与图标行的垂直间距收紧到与下方会话行距一致；侧栏底部只隐藏额外按钮与账号行，保留连接状态提示，提示消失后空间自动收回；底部渐隐去掉。',
+      'settings.slimSidebar.description': '头像放到 Logo 位置（悬停显示昵称），大肥鱼 Logo 移进「新会话」按钮，新会话并入顶行；全局面板改成横向图标（悬停显示名称），顶栏与图标行的垂直间距收紧到与下方会话行距一致；侧栏底部只隐藏额外按钮与账号行，保留连接状态提示，提示消失后空间自动收回；Windows、macOS 与 Linux 桌面版的升级提示放进头像与新会话之间，没有升级提示时自动收起；底部渐隐去掉。',
       'settings.workspacePin.title': '工作区置顶',
       'settings.workspacePin.description': '在工作区菜单（… 或右键）里置顶重要工作区：置顶组排在最前、组内保持原顺序；置顶、取消置顶只切换分组，不改动原顺序，拖拽只在同一分组内调整原顺序；置顶行在标题后显示图钉图标。',
       'workspace.pin.title': '置顶工作区',
@@ -103,13 +103,13 @@ window.__ModuleLoader__.load({
       'settings.bold.title': 'Bold title',
       'settings.bold.description': 'Use a heavier weight for a running Session title.',
       'settings.tint.title': 'Session status tints',
-      'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow; Workspace rows show the same status dots in yellow, green, blue order.',
+      'settings.tint.description': 'A running Session is blue, a completed Session is green, and a waiting Session is yellow; Workspace rows show the same status dots in yellow, green, blue order. The green completion reminder stays after you switch pages or leave the Session in the background; it clears when you open the Session or start a new turn.',
       'settings.frame.title': 'Area rules',
       'settings.frame.description': '1px rules above and below the sidebar session area; drop the sidebar list bottom fade.',
       'settings.compactRows.title': 'Compact workspace rows',
       'settings.compactRows.description': 'Workspace and Session rows drop from 32px to 22px with text size unchanged; about 40% more rows fit on screen.',
       'settings.slimSidebar.title': 'Streamlined sidebar',
-      'settings.slimSidebar.description': 'The account avatar takes the logo slot (hover shows the nickname), the fish mark moves inside New Session, which joins the top row; global panels become one icon row with hover labels, with the vertical gap between the top row and icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the connection-status notice below the list rule, and releases that space when the notice disappears; the bottom fade is removed.',
+      'settings.slimSidebar.description': 'The account avatar takes the logo slot (hover shows the nickname), the fish mark moves inside New Session, which joins the top row; global panels become one icon row with hover labels, with the vertical gap between the top row and icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the connection-status notice below the list rule, and releases that space when the notice disappears; on Windows, macOS and Linux desktop, the update prompt moves between the avatar and New Session and collapses when there is no prompt; the bottom fade is removed.',
       'settings.workspacePin.title': 'Pinned workspaces',
       'settings.workspacePin.description': 'Pin important workspaces from the workspace menu (… or right-click): pinned workspaces move to the top while each group keeps its existing order. Pin and unpin only switch groups without rewriting that order; dragging only reorders within a group. Pinned rows show a pin icon after the title.',
       'workspace.pin.title': 'Pin workspace',
@@ -838,6 +838,35 @@ ${options.slimSidebar ? `
     right: 8px;
   }
 
+  /* Desktop shells keep the update prompt in the footer trigger row, which
+     the slim layout hides. Lift the host's own button into the top row
+     between the avatar and New Session on Windows, macOS and Linux; the DOM
+     probe publishes its measured width, and with no prompt the variable is
+     absent so the New Session row keeps its stock start. */
+  div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"]) [data-slot="sidebar.settings"] [class*="_triggerRow"] > button[class*="_indicator"]:not([data-phase]) {
+    position: fixed;
+    position-anchor: --dui-logo-row;
+    left: calc(anchor(left) + 44px);
+    top: calc(anchor(top) + 6px);
+    z-index: 60;
+    max-width: 140px;
+    grid-template-columns: 14px minmax(0, 1fr);
+    overflow: hidden;
+    -webkit-app-region: no-drag;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"]) [data-slot="sidebar.settings"] [class*="_triggerRow"] > button[class*="_indicator"]:not([data-phase]) > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html:not([data-platform="darwin"])[data-dui-update] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] {
+    left: calc(48px + var(--dui-update-width, 0px) + 8px);
+  }
+
   html:not([data-platform="darwin"]) div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"] > button[data-sidebar-toggle]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
     height: 32px;
     padding: 4px 10px;
@@ -860,6 +889,14 @@ ${options.slimSidebar ? `
     margin: 8px 0 4px 40px;
     display: flex;
     align-items: center;
+  }
+
+  html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_logoRow"]) [data-slot="sidebar.settings"] [class*="_triggerRow"] > button[class*="_indicator"]:not([data-phase]) {
+    top: calc(anchor(top) + 10px);
+  }
+
+  html[data-platform="darwin"][data-dui-update] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > div[class*="_newSessionRow"] {
+    margin-left: calc(48px + var(--dui-update-width, 0px));
   }
 
   html[data-platform="darwin"] div[class*="_root"]:not([class*="_collapsed"]):has(> div[class*="_topStrip"]) > div[class*="_newSessionRow"] button[class*="_newSession"] {
@@ -1617,6 +1654,199 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     /**
+     * Keep the desktop update prompt between the avatar and New
+     * Session. The host still renders the button inside the footer trigger
+     * row; CSS lifts it into the slim top row, and this probe publishes its
+     * measured width so the New Session row can shrink only while it exists.
+     *
+     * @param {boolean} enabled - whether the slim sidebar layout is on.
+     * @returns {undefined} no markup.
+     */
+    function useUpdateIndicatorWidth(enabled) {
+      React.useEffect(() => {
+        const html = document.documentElement;
+        const clear = () => {
+          html.removeAttribute('data-dui-update');
+          html.style.removeProperty('--dui-update-width');
+        };
+        if (!enabled) {
+          clear();
+          return undefined;
+        }
+        let indicator = null;
+        let measured = -1;
+        let resizeObserver = null;
+        let rootObserver = null;
+        let waitObserver = null;
+        let observedRoot = null;
+
+        const findIndicator = () => document.querySelector(
+          '[data-slot="sidebar.settings"] [class*="_triggerRow"] > button[class*="_indicator"]:not([data-phase])',
+        );
+
+        const apply = () => {
+          const next = findIndicator();
+          if (next !== indicator) {
+            if (resizeObserver !== null) {
+              resizeObserver.disconnect();
+              resizeObserver = null;
+            }
+            indicator = next;
+            if (indicator !== null) {
+              resizeObserver = new ResizeObserver(apply);
+              resizeObserver.observe(indicator);
+            }
+          }
+          if (indicator === null) {
+            measured = -1;
+            clear();
+            return;
+          }
+          const width = Math.ceil(indicator.getBoundingClientRect().width);
+          if (width <= 0) {
+            measured = -1;
+            clear();
+            return;
+          }
+          if (width === measured && html.hasAttribute('data-dui-update')) return;
+          measured = width;
+          html.setAttribute('data-dui-update', '');
+          html.style.setProperty('--dui-update-width', `${width}px`);
+        };
+
+        const connect = () => {
+          const root = document.querySelector(
+            'div[class*="_root"]:has(> div[class*="_logoRow"])',
+          );
+          if (root === observedRoot) {
+            apply();
+            return;
+          }
+          if (rootObserver !== null) rootObserver.disconnect();
+          observedRoot = root;
+          if (root === null) return;
+          rootObserver = new MutationObserver(apply);
+          rootObserver.observe(root, { childList: true, subtree: true });
+          if (waitObserver !== null) {
+            waitObserver.disconnect();
+            waitObserver = null;
+          }
+          apply();
+        };
+
+        connect();
+        if (observedRoot === null) {
+          waitObserver = new MutationObserver(connect);
+          waitObserver.observe(document.body, { childList: true, subtree: true });
+        }
+
+        return () => {
+          if (resizeObserver !== null) resizeObserver.disconnect();
+          if (rootObserver !== null) rootObserver.disconnect();
+          if (waitObserver !== null) waitObserver.disconnect();
+          clear();
+        };
+      }, [enabled]);
+    }
+
+    /**
+     * Retain a completion marker beyond the host's visible-view acknowledgement.
+     *
+     * DSH suppresses an open Session's unread completion while its main view
+     * is visible/focused and clears a background Session's natural reminder
+     * when the view returns. A running-to-stopped transition is therefore
+     * promoted to a manual unread mark so the green dot survives page/routes
+     * changes and leaving the page focused on the Session. The plugin clears
+     * its own marks when that Session is clicked or when a new turn starts;
+     * DSH's native “Mark as read” continues to work as usual.
+     *
+     * @param {object} props - shell.overlay hooks plus mark helpers.
+     * @returns {null} no markup.
+     */
+    function CompletionMarkerProbe(props) {
+      const statuses = props.useSessionStatus((snapshot) => snapshot);
+      const sessions = props.useSessions((snapshot) => snapshot);
+      const workspaces = props.useWorkspaces((snapshot) => snapshot);
+      const previous = React.useRef(null);
+      const retained = React.useRef(new Set());
+
+      React.useEffect(() => {
+        if (sessions.phase !== 'ready' || workspaces.phase !== 'ready') return;
+        const archived = new Set(workspaces.archivedSessionIds ?? []);
+        const eligible = new Set();
+        for (const session of Object.values(sessions.byId ?? {})) {
+          if (session === null || typeof session !== 'object') continue;
+          if (session.blank === true) continue;
+          if (session.origin === 'subagent' || session.origin === 'side') continue;
+          const id = typeof session.id === 'string' ? session.id : session.sessionId;
+          if (typeof id !== 'string' || archived.has(id)) continue;
+          eligible.add(id);
+        }
+        for (const id of [...retained.current]) {
+          if (!eligible.has(id)) retained.current.delete(id);
+        }
+
+        const next = new Map();
+        for (const [id, status] of statuses) {
+          if (status === undefined || status === null) continue;
+          next.set(id, { running: status.running === true });
+        }
+        const before = previous.current;
+        previous.current = next;
+        if (before === null) return;
+
+        for (const [id, now] of next) {
+          if (!eligible.has(id)) continue;
+          const old = before.get(id);
+          if (old === undefined) continue;
+          if (old.running === false && now.running === true && retained.current.has(id)) {
+            retained.current.delete(id);
+            props.markRead(id);
+          }
+          if (old.running === true && now.running === false) {
+            retained.current.add(id);
+            props.markUnread(id);
+          }
+        }
+      }, [statuses, sessions, workspaces, props.markRead, props.markUnread]);
+
+      React.useEffect(() => {
+        const clear = (id) => {
+          if (!retained.current.has(id)) return;
+          retained.current.delete(id);
+          props.markRead(id);
+        };
+        const idOf = (target) => {
+          if (!(target instanceof Element)) return null;
+          const row = target.closest('[data-row-key^="session:"]');
+          if (row === null) return null;
+          const key = row.getAttribute('data-row-key') ?? '';
+          return key.startsWith('session:') ? key.slice('session:'.length) : null;
+        };
+        const onClick = (event) => {
+          const id = idOf(event.target);
+          if (id !== null) clear(id);
+        };
+        const onKeyDown = (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const row = event.target;
+          if (!(row instanceof Element) || !row.matches('[data-row-key^="session:"]')) return;
+          const id = idOf(row);
+          if (id !== null) clear(id);
+        };
+        document.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('click', onClick);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, [props.markRead]);
+
+      return null;
+    }
+
+    /**
      * Mirror each Workspace's Session status summary onto its row.
      *
      * The rendered Session rows disappear when a Workspace is folded, so the
@@ -2039,12 +2269,25 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     function UiTweaksStyles(props) {
       const current = useOptions();
       useAvatarNickname(current.slimSidebar);
+      useUpdateIndicatorWidth(current.slimSidebar);
       const probe = current.tint
         && typeof props.useWorkspaces === 'function'
         && typeof props.useSessionStatus === 'function'
         ? h(WorkspaceStatusProbe, {
           useWorkspaces: props.useWorkspaces,
           useSessionStatus: props.useSessionStatus,
+        })
+        : null;
+      const completionProbe = current.tint
+        && typeof props.useSessionStatus === 'function'
+        && typeof props.useSessions === 'function'
+        && typeof props.useWorkspaces === 'function'
+        ? h(CompletionMarkerProbe, {
+          useSessionStatus: props.useSessionStatus,
+          useSessions: props.useSessions,
+          useWorkspaces: props.useWorkspaces,
+          markRead: props.markRead,
+          markUnread: props.markUnread,
         })
         : null;
       const pinProbe = current.workspacePin ? h(WorkspacePinProbe) : null;
@@ -2061,6 +2304,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
       return h(React.Fragment, null,
         h('style', { 'data-dsh-ui-tweaks': '' }, buildCss(current)),
         probe,
+        completionProbe,
         pinProbe,
         soundProbe);
     }
@@ -2799,11 +3043,28 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote:models', 'remote:session'],
+      inject: [
+        'slots', 'locale', 'remote', 'remote:models', 'remote:session',
+        'uiSession', 'uiSession:sessionStatus',
+      ],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-tweaks: dictionaries');
         const translate = ctx.locale.bind(NS);
         const readTurnEnd = (sessionId) => readLatestTurnEndKind(ctx.remote, sessionId);
+        const markSessionStatus = (sessionId, unread) => {
+          try {
+            const service = ctx.uiSession === undefined ? undefined : ctx.uiSession.sessionStatus;
+            if (service === undefined || typeof service.mark !== 'function') return;
+            const pending = service.mark(sessionId, unread);
+            if (pending !== undefined && pending !== null && typeof pending.catch === 'function') {
+              pending.catch(() => {});
+            }
+          } catch {
+            /* Reading state can be between connections; a later mark or native action wins. */
+          }
+        };
+        const markRead = (sessionId) => { markSessionStatus(sessionId, false); };
+        const markUnread = (sessionId) => { markSessionStatus(sessionId, true); };
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
@@ -2811,7 +3072,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
           order: 900,
           label: 'UI Tweaks',
         }, function UiTweaksOverlay(props) {
-          return UiTweaksStyles({ ...props, readTurnEnd });
+          return UiTweaksStyles({ ...props, readTurnEnd, markRead, markUnread });
         }));
 
         ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
