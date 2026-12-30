@@ -25,7 +25,7 @@ The switches live in **Settings → Plugins → UI Tweaks**; Area rules, Streaml
     <tr>
       <td width="20%">Session status tints</td>
       <td width="10%">on</td>
-      <td width="70%">Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded</td>
+      <td width="70%">Inset tint per Session status: a running Session is blue, a completed Session is green, a waiting Session is yellow; Workspace rows show the same status dots between the folder icon and name, ordered yellow, green, blue when several types are present, and keep them after the Workspace's Sessions are folded. The green completion reminder stays visible when another page covers the Session or when the Session remains open in the background; it clears when you open or click that Session, start a new turn, or use DSH's Mark as read</td>
     </tr>
     <tr>
       <td width="20%">Area rules</td>
@@ -40,7 +40,7 @@ The switches live in **Settings → Plugins → UI Tweaks**; Area rules, Streaml
     <tr>
       <td width="20%">Streamlined sidebar</td>
       <td width="10%">off</td>
-      <td width="70%">The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies</td>
+      <td width="70%">The account avatar (no nickname beside it) takes the logo slot and shows the nickname on hover; the fish mark moves inside New Session, which joins the top row between the avatar and the collapse button; the five global panels become one icon row whose labels show on hover or keyboard focus in the same dark tooltip style as the rest of the app, with the vertical gap between the top-row buttons and the icon row tightened to match the compact Session rows; the sidebar footer hides only the extra actions and account row, keeps the host connection-status notice below the session-list rule, and releases its space when the notice disappears; the bottom fade is removed. In the collapsed rail the avatar stays at the top-left above the fish/expand toggle. On Windows, macOS and Linux desktop, the host update prompt moves between the avatar and New Session while it is present, compressing New Session, and collapses to zero width when there is no prompt. Windows keeps its collapse button in the native titlebar while the avatar and New Session still share the top row; macOS desktop keeps the host top strip and its toggle while the avatar and New Session share the row just below it; the rest still applies</td>
     </tr>
     <tr>
       <td width="20%">Pinned workspaces</td>
@@ -173,7 +173,7 @@ The thresholds follow where compaction actually fires on this route: DSH's `comp
   </tbody>
 </table>
 
-The chimes are synthesized in the page with Web Audio. No audio files, whale widget, or system-notification permission are needed, and the Web client, Windows desktop app, and macOS desktop app (all Chromium) behave the same.
+The chimes are synthesized in the page with Web Audio. No audio files, whale widget, or system-notification permission are needed, and the Web client and the Windows, macOS and Linux desktop apps (all Chromium) behave the same.
 
 - **Completion sound**: follows the Session's running state and plays when a running turn ends, after checking that turn's `turn/end` reason; a manual stop (`aborted`) stays silent. It no longer relies on the unread reminder, so it still sounds for a normal completion while you watch the Session.
 - **Waiting-for-input sound**: follows the host's `pendingInteraction` (questions, plan reviews, approvals), and plays when one appears.
@@ -183,7 +183,7 @@ The chimes are synthesized in the page with Web Audio. No audio files, whale wid
 
 ## Install
 
-Applies to DSH Web and the Windows desktop app. This plugin supports all DSH 0.4.x releases; DSH Web **0.4.0-rc.2** is verified, and the Windows desktop app and macOS are untested. The dsh.so install-verified record is for plugin **2.6.2** on **DSH 0.3.0-rc.4** (L5 runtime verification passed); **3.0.x has not yet been re-verified on dsh.so**.
+Applies to DSH Web and the Windows, macOS and Linux desktop apps. This plugin supports all DSH 0.4.x releases; DSH Web **0.4.0-rc.2** is verified, and the Windows, macOS and Linux desktop apps are untested. The dsh.so install-verified record is for plugin **2.6.2** on **DSH 0.3.0-rc.4** (L5 runtime verification passed); **3.x has not yet been re-verified on dsh.so**.
 
 For DSH 0.4.x:
 
@@ -208,7 +208,7 @@ dsh plugin --profile web add link:/absolute/path/dsh-ui-tweaks
 
 After installation, open **Settings → Plugins → UI Tweaks** and choose the switches you want. Refresh the page after editing `client.js`; reload the plugin after editing `index.js`.
 
-**DSH 0.3.x compatibility install:** install `@junmaing/dsh-ui-tweaks@2.6.2`. Version 3.0.x requires DSH 0.4.x; 0.3.x rejects it as incompatible.
+**DSH 0.3.x compatibility install:** install `@junmaing/dsh-ui-tweaks@2.6.2`. Version 3.x requires DSH 0.4.x; 0.3.x rejects it as incompatible.
 
 ```bash
 dsh plugin --profile web add @junmaing/dsh-ui-tweaks@2.6.2
