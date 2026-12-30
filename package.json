@@ -1,9 +1,9 @@
 {
   "name": "@junmaing/dsh-ui-tweaks",
-  "version": "2.6.2",
+  "version": "3.0.1",
   "type": "module",
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+    "dsh": ">=0.4.0-0 <0.5.0-0"
   },
   "publishConfig": {
     "access": "public"

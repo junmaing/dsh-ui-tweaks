@@ -255,29 +255,15 @@ export function apply(ctx) {
     scope.effect(() => scope.webServer.register({
       kind: 'exact',
       path: '/dsh-ui-tweaks/balance',
+      auth: 'required',
       handler: async (req, res) => {
         if (crossOriginRejection(req) !== null) {
           sendJson(res, 403, { ok: false, error: 'cross-origin request' })
           return
         }
-        /* The gate the page's own API calls pass through: Host/Origin trust plus
-           the signed browser cookie. Delegated rather than re-implemented, so a
-           plugin route is exactly as reachable as the UI that renders it — an
-           unauthenticated client on the LAN reads nothing but a 401. A host
-           without the service keeps the fence above. */
-        try {
-          const connection = ctx.get('connection')
-          const rejection = connection === undefined || typeof connection.requestRejection !== 'function'
-            ? undefined
-            : connection.requestRejection(req)
-          if (rejection !== undefined && rejection !== null && rejection !== false) {
-            sendJson(res, typeof rejection === 'number' ? rejection : 403, { ok: false, error: 'unauthenticated' })
-            return
-          }
-        } catch {
-          sendJson(res, 403, { ok: false, error: 'unauthenticated' })
-          return
-        }
+        /* DSH 0.4's WebServer owns route admission: auth: 'required' above
+           serves this route only to an authenticated page, using the same
+           signed browser cookie as the upstream API calls. */
         const method = String(req.method ?? 'GET').toUpperCase()
         if (method !== 'GET' && method !== 'HEAD') {
           sendJson(res, 405, { ok: false, error: 'method not allowed' })
