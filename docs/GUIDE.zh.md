@@ -187,7 +187,9 @@
 
 ## 安装
 
-适用：DSH Web 与 Windows 桌面版。已验证 DSH Web **0.3.0-rc.4**（0.3.0-rc.1 起兼容；rc.2 修复了侧栏状态颜色）与 Windows 桌面版；macOS 未实测。
+适用：DSH Web 与 Windows 桌面版。已验证 DSH Web **0.4.0-rc.2**；Windows 桌面版与 macOS 未在 0.4.0-rc.2 上实测。dsh.so 当前的安装验证记录对应插件 **2.6.2** / **DSH 0.3.0-rc.4**（L5 运行验证通过）；**3.0.0 尚未在 dsh.so 复测**。
+
+DSH 0.4.0-rc.2 及以上：
 
 **从 npm 安装**
 
@@ -209,6 +211,12 @@ dsh plugin --profile web add link:/绝对路径/dsh-ui-tweaks
 ```
 
 装好后在 **设置 → 插件 → 界面微调** 打开所需开关；改 `client.js` 后刷新页面即可生效，改 `index.js` 需要重载插件。
+
+**DSH 0.3.x 兼容安装：** 请安装 `@junmaing/dsh-ui-tweaks@2.6.2`。3.0.0 起要求 DSH 0.4.0-rc.2 及以上；0.3.x 会将其作为不兼容版本拒绝加载。
+
+```bash
+dsh plugin --profile web add @junmaing/dsh-ui-tweaks@2.6.2
+```
 
 ## 结构
 

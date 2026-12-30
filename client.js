@@ -2799,7 +2799,7 @@ body[data-dui-context] [data-composer-dock] button[aria-haspopup="dialog"]:has(s
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.models', 'remote.session'],
+      inject: ['slots', 'locale', 'remote', 'remote:models', 'remote:session'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-tweaks: dictionaries');
         const translate = ctx.locale.bind(NS);

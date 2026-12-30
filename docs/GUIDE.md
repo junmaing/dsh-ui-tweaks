@@ -183,7 +183,9 @@ The chimes are synthesized in the page with Web Audio. No audio files, whale wid
 
 ## Install
 
-Applies to DSH Web and the Windows desktop app. DSH Web **0.3.0-rc.4** (compatible since 0.3.0-rc.1; rc.2 fixed the sidebar status colour) and the Windows desktop app are verified; macOS is untested.
+Applies to DSH Web and the Windows desktop app. DSH Web **0.4.0-rc.2** is verified; the Windows desktop app and macOS are untested on 0.4.0-rc.2. The dsh.so install-verified record is for plugin **2.6.2** on **DSH 0.3.0-rc.4** (L5 runtime verification passed); **3.0.0 has not yet been re-verified on dsh.so**.
+
+For DSH 0.4.0-rc.2 and later:
 
 From npm:
 
@@ -205,6 +207,12 @@ dsh plugin --profile web add link:/absolute/path/dsh-ui-tweaks
 ```
 
 After installation, open **Settings → Plugins → UI Tweaks** and choose the switches you want. Refresh the page after editing `client.js`; reload the plugin after editing `index.js`.
+
+**DSH 0.3.x compatibility install:** install `@junmaing/dsh-ui-tweaks@2.6.2`. Version 3.0.0 and later require DSH 0.4.0-rc.2 or newer; 0.3.x rejects them as incompatible.
+
+```bash
+dsh plugin --profile web add @junmaing/dsh-ui-tweaks@2.6.2
+```
 
 ## Structure
 
